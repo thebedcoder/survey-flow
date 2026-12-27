@@ -1,8 +1,8 @@
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:survey_flow/src/utils/default_text_colors.dart';
 import 'package:survey_flow/src/utils/reduce_motion.dart';
+import 'package:survey_flow/src/widgets/components/survey_surface.dart';
 import 'package:survey_flow/survey_flow.dart';
 
 /// Shows a full-screen survey.
@@ -75,16 +75,14 @@ class _SurveyFlowState extends State<SurveyFlow> {
 
   @override
   Widget build(BuildContext context) {
-    return SurveyFlowTheme(
-      theme: withDefaultTextColors(
-        widget.themeData,
-        // a transparent survey shows what is behind it, usually the page
-        background: Color.alphaBlend(
-          widget.themeData.colors.background ?? Colors.transparent,
-          Color.alphaBlend(
-            Theme.of(context).scaffoldBackgroundColor,
-            Theme.of(context).colorScheme.surface,
-          ),
+    return SurveySurface(
+      data: widget.themeData,
+      // a transparent survey shows what is behind it, usually the page
+      background: Color.alphaBlend(
+        widget.themeData.colors.background ?? Colors.transparent,
+        Color.alphaBlend(
+          Theme.of(context).scaffoldBackgroundColor,
+          Theme.of(context).colorScheme.surface,
         ),
       ),
       child: Builder(

@@ -29,10 +29,8 @@ class SFInputStyles {
     hintText: step.hint,
     hintStyle: SurveyFlowTheme.of(context).theme.textStyles.description
         .copyWith(
-          color: textColorOn(
-            fieldFill(context, const InputDecoration()),
-            SurveyFlowTheme.of(context).theme.textStyles.description.color,
-          )?.withValues(alpha: 0.5),
+          color: SurveyFlowTheme.of(context).theme.textStyles.description.color
+              ?.withValues(alpha: 0.5),
         ),
     contentPadding: EdgeInsets.symmetric(
       vertical: SurveyFlowTheme.of(context)

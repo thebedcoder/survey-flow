@@ -21,7 +21,7 @@ SurveyFlowThemeData withDefaultTextColors(
   final Color optionBackground = option == null
       ? background
       : Color.alphaBlend(option, background);
-  final Color text = DefaultTextColor(background);
+  final Color text = _textColor(background);
 
   return SurveyFlowThemeData(
     colors: data.colors,
@@ -39,7 +39,7 @@ SurveyFlowThemeData withDefaultTextColors(
       secondaryButton: _withColor(styles.secondaryButton, text),
       option: _withColor(
         styles.option,
-        optionText ?? DefaultTextColor(optionBackground),
+        optionText ?? _textColor(optionBackground),
       ),
       optionSelected: styles.optionSelected,
       optionDescription: _withColor(
@@ -51,27 +51,6 @@ SurveyFlowThemeData withDefaultTextColors(
     ),
   );
 }
-
-/// The color of a text style that has none: black or white, readable on
-/// [background].
-///
-/// Its type shows that the app did not set the color, so that a widget with its
-/// own background can use [on].
-class DefaultTextColor extends Color {
-  DefaultTextColor(this.background)
-    : super(_isDark(background) ? 0xffffffff : 0xff000000);
-
-  /// The color behind the text.
-  final Color background;
-
-  /// The default color on [fill], which is in front of [background].
-  DefaultTextColor on(Color fill) =>
-      DefaultTextColor(Color.alphaBlend(fill, background));
-}
-
-/// [color], or the default color on [fill] when the app did not set [color].
-Color? textColorOn(Color? fill, Color? color) =>
-    fill != null && color is DefaultTextColor ? color.on(fill) : color;
 
 /// The fill of a field with [decoration], or null when it has none.
 Color? fieldFill(BuildContext context, InputDecoration decoration) {
@@ -112,6 +91,9 @@ double _contrast(Color a, Color b) {
 bool _isDark(Color color) =>
     _contrast(Colors.white, color) > _contrast(Colors.black, color);
 
+Color _textColor(Color background) =>
+    _isDark(background) ? Colors.white : Colors.black;
+
 /// A gray for less important text, or the default color where the gray is
 /// difficult to read.
 Color _mutedTextColor(Color background) {
@@ -120,7 +102,7 @@ Color _mutedTextColor(Color background) {
       : const Color(0xff616161);
   return _contrast(gray, background) >= _minContrast
       ? gray
-      : DefaultTextColor(background);
+      : _textColor(background);
 }
 
 TextStyle _withColor(TextStyle style, Color color) =>

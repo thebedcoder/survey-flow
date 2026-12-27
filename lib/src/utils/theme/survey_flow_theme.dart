@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:survey_flow/src/utils/default_accent_color.dart';
-import 'package:survey_flow/src/utils/default_text_colors.dart';
 import 'package:survey_flow/survey_flow.dart';
 
 part 'button_style.dart';

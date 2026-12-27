@@ -19,11 +19,13 @@ Future<SurveyLog> pumpSurvey(
   Map<String, CustomActionCallback>? actionHandler,
   CustomWidgetBuilder? widgetHandler,
   SurveyFlowThemeData themeData = const SurveyFlowThemeData(),
+  ThemeData? theme,
 }) async {
   final log = SurveyLog();
   final queue = [nextSteps];
   await tester.pumpWidget(
     MaterialApp(
+      theme: theme,
       home: SurveyFlow(
         initialSteps: steps,
         actionHandler: actionHandler,

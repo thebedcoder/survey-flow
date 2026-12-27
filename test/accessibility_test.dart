@@ -105,17 +105,9 @@ void main() {
     tester,
   ) async {
     final theme = ThemeData.dark();
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: theme,
-        home: SurveyFlow(
-          initialSteps: const [
-            MultiSelectStep(title: 'Colors', options: _options),
-          ],
-          onFinish: () {},
-        ),
-      ),
-    );
+    await pumpSurvey(tester, const [
+      MultiSelectStep(title: 'Colors', options: _options),
+    ], theme: theme);
 
     await tapText(tester, 'Blue');
 
@@ -160,15 +152,11 @@ void main() {
       testWidgets('text is readable: $name, ${step.runtimeType}', (
         tester,
       ) async {
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: theme,
-            home: SurveyFlow(
-              initialSteps: [step],
-              themeData: SurveyFlowThemeData(colors: colors),
-              onFinish: () {},
-            ),
-          ),
+        await pumpSurvey(
+          tester,
+          [step],
+          theme: theme,
+          themeData: SurveyFlowThemeData(colors: colors),
         );
         if (step is TextRequestStep) {
           await tester.enterText(find.byType(TextField), 'Ada');
@@ -238,17 +226,12 @@ void main() {
   for (final MapEntry(key: name, value: (theme, surveyTheme, step))
       in surfaces.entries) {
     testWidgets('text is readable on $name', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: theme,
-          home: SurveyFlow(
-            initialSteps: [step],
-            themeData: surveyTheme,
-            onFinish: () {},
-          ),
-        ),
-      );
-      if (find.text('Hint').evaluate().isNotEmpty) {
+      await pumpSurvey(tester, [step], theme: theme, themeData: surveyTheme);
+      final isField = step == textStep;
+      // a decoration of the app has no hint
+      if (isField &&
+          surveyTheme.inputStyles.decoration == null &&
+          surveyTheme.inputStyles.decorationBuilder == null) {
         final hint = tester.widget<Text>(find.text('Hint'));
         expect(hint.style?.color, Colors.black.withValues(alpha: 0.5));
       }
@@ -256,9 +239,9 @@ void main() {
         await tester.enterText(find.byType(TextField), 'Ada');
         await tester.pumpAndSettle();
         // the guideline does not check the text in a field
-        if (name.contains('field')) {
+        if (isField) {
           final field = tester.widget<EditableText>(find.byType(EditableText));
-          expect(field.style.color?.toARGB32(), Colors.black.toARGB32());
+          expect(field.style.color, Colors.black);
         }
       }
 
@@ -279,7 +262,7 @@ void main() {
     );
 
     final title = tester.widget<Text>(find.text('Title'));
-    expect(title.style?.color?.toARGB32(), Colors.black.toARGB32());
+    expect(title.style?.color, Colors.black);
   });
 
   testWidgets('text is readable in a modal survey with a Material 2 canvas', (
@@ -291,7 +274,7 @@ void main() {
 
     // the default button color of Material 2 has less contrast
     final title = tester.widget<Text>(find.text('Title'));
-    expect(title.style?.color?.toARGB32(), Colors.white.toARGB32());
+    expect(title.style?.color, Colors.white);
   });
 
   testWidgets('the text color of a custom option style is used', (
