@@ -3,6 +3,7 @@ import 'package:survey_flow/survey_flow.dart';
 
 part 'step_button.g.dart';
 
+/// A button of a step.
 @JsonSerializable()
 class StepButton {
   const StepButton({
@@ -15,6 +16,7 @@ class StepButton {
     this.navigationConditions,
   });
 
+  /// A button that goes to the next step.
   const StepButton.next({
     this.id,
     this.text = 'Next',
@@ -24,6 +26,7 @@ class StepButton {
     this.navigationConditions,
   }) : action = StepActions.next;
 
+  /// A button that skips the step.
   const StepButton.skip({
     this.id,
     this.text = 'Skip',
@@ -33,6 +36,7 @@ class StepButton {
     this.navigationConditions,
   }) : action = StepActions.skip;
 
+  /// A button that submits the results.
   const StepButton.submit({
     this.id,
     this.text = 'Submit',
@@ -42,16 +46,27 @@ class StepButton {
     this.navigationConditions,
   }) : action = StepActions.submit;
 
+  /// Identifies the button.
   final String? id;
+
+  /// The label.
   final String text;
+
+  /// One of [StepActions], or the key of a custom action handler.
   final String action;
+
+  /// The look of the button.
   @JsonKey(unknownEnumValue: StepButtonStyle.elevated)
   final StepButtonStyle style;
+
+  /// Selects the theme style of the button.
   @JsonKey(unknownEnumValue: StepButtonType.primary)
   final StepButtonType type;
 
   /// if request screen value matches pattern, primary button would be enabled
   final ButtonPredicate? predicate;
+
+  /// The first condition that is true selects the next step.
   final List<ButtonNavigationCondition>? navigationConditions;
 
   Map<String, dynamic> toJson() => _$StepButtonToJson(this);
@@ -81,6 +96,8 @@ class StepButton {
       navigationConditions.hashCode;
 }
 
+/// Selects the theme style of a [StepButton].
 enum StepButtonType { primary, secondary }
 
+/// The look of a [StepButton].
 enum StepButtonStyle { elevated, outlined, text }

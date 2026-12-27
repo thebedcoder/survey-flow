@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:survey_flow/src/widgets/components/step_layout.dart';
 import 'package:survey_flow/survey_flow.dart';
 
+/// Shows an [InformationStep].
 class InformationStepWidget extends StatelessWidget {
   const InformationStepWidget({
     super.key,
@@ -9,7 +10,10 @@ class InformationStepWidget extends StatelessWidget {
     required this.onPressed,
   });
 
+  /// The step to show.
   final InformationStep step;
+
+  /// Called when the user presses a button.
   final ButtonPressedCallback onPressed;
 
   @override

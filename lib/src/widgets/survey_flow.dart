@@ -1,6 +1,10 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:survey_flow/src/utils/reduce_motion.dart';
 import 'package:survey_flow/survey_flow.dart';
 
+/// Shows a full-screen survey.
 class SurveyFlow extends StatefulWidget {
   const SurveyFlow({
     super.key,
@@ -13,15 +17,26 @@ class SurveyFlow extends StatefulWidget {
     this.widgetHandler,
   });
 
+  /// The steps at the start of the survey.
   final List<SurveyStep> initialSteps;
+
+  /// Handles the custom actions of buttons, by [StepButton.action].
   final Map<String, CustomActionCallback>? actionHandler;
+
+  /// Builds your own widgets for steps.
   final CustomWidgetBuilder? widgetHandler;
 
   /// if onSubmit returns empty list - onFinish will be called right after onSubmit is finished
   /// else returned steps would be added to the queue
   final Future<List<SurveyStep>> Function(List<StepResult> results)? onSubmit;
+
+  /// Called after the last step, when there are no more steps.
   final VoidCallback onFinish;
+
+  /// The look of the survey.
   final SurveyFlowThemeData themeData;
+
+  /// Shown behind all steps.
   final StepImage? backgroundImage;
 
   @override
@@ -77,7 +92,13 @@ class _SurveyFlowState extends State<SurveyFlow> {
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: steps.length,
                   itemBuilder: (BuildContext context, int index) {
-                    return _mapStep(context, steps[index]);
+                    return SurveyResults(
+                      results: results,
+                      steps: steps,
+                      child: Builder(
+                        builder: (context) => _mapStep(context, steps[index]),
+                      ),
+                    );
                   },
                 ),
               ],
@@ -138,7 +159,7 @@ class _SurveyFlowState extends State<SurveyFlow> {
       return;
     }
     if (result != null && action != StepActions.skip) {
-      results.add(result);
+      setState(() => results.add(result));
     }
     if (action == StepActions.submit ||
         _controller.page?.toInt() == steps.length - 1) {
@@ -168,12 +189,7 @@ class _SurveyFlowState extends State<SurveyFlow> {
           (SurveyStep step) => step.id == nextStepId,
         );
         if (nextStepIndex > -1) {
-          _controller.jumpToPage(nextStepIndex - 1);
-          _controller.animateToPage(
-            nextStepIndex,
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeIn,
-          );
+          _showPage(nextStepIndex);
           return;
         }
       }
@@ -182,11 +198,22 @@ class _SurveyFlowState extends State<SurveyFlow> {
       case StepActions.submit:
       case StepActions.next:
       case StepActions.skip:
-        _controller.nextPage(
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeIn,
-        );
+        _showPage(_controller.page!.toInt() + 1);
         return;
     }
+  }
+
+  void _showPage(int index) {
+    if (reducesMotion(context)) {
+      _controller.jumpToPage(index);
+      return;
+    }
+    // go to the page before it, so that a long jump slides only one page
+    _controller.jumpToPage(max(index - 1, 0));
+    _controller.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeIn,
+    );
   }
 }

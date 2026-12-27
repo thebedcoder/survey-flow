@@ -161,6 +161,35 @@ void main() {
     }, variant: TargetPlatformVariant.only(TargetPlatform.android));
   });
 
+  testWidgets('a request step with a date type opens the picker', (
+    tester,
+  ) async {
+    await pumpSurvey(tester, const [
+      SurveyRequestStep(title: 'Day', type: RequestType.date),
+    ]);
+
+    await tester.tap(find.byType(TextField), warnIfMissed: false);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DatePickerDialog), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  testWidgets('ImagePosition.fill fills the step', (tester) async {
+    await pumpSurvey(tester, const [
+      InformationStep(
+        title: 'Hello',
+        backgroundImage: StepImage.image(
+          'missing.png',
+          source: StepImageSource.local,
+          position: ImagePosition.fill(),
+        ),
+      ),
+    ]);
+
+    expect(tester.getSize(find.byType(StepImageWidget)), const Size(800, 600));
+    expect(tester.takeException(), isNotNull); // the asset does not exist
+  });
+
   testWidgets('unknown step can be skipped', (tester) async {
     final log = await pumpSurvey(tester, const [UnknownStep(title: 'New')]);
 

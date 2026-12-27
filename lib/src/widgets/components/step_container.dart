@@ -1,10 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:survey_flow/survey_flow.dart';
 
+/// Adds the background image and the padding of a step. Use it for your own steps.
 class StepContainer extends StatelessWidget {
   const StepContainer({super.key, required this.step, required this.child});
 
+  /// The step to show.
   final SurveyStep step;
+
+  /// The content of the step.
   final Widget child;
 
   @override

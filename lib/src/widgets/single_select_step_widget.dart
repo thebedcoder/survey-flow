@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:survey_flow/src/widgets/components/step_layout.dart';
 import 'package:survey_flow/survey_flow.dart';
 
+/// Shows a [SingleSelectStep].
 class SingleSelectStepWidget extends StatefulWidget {
   const SingleSelectStepWidget({
     super.key,
@@ -9,7 +10,10 @@ class SingleSelectStepWidget extends StatefulWidget {
     required this.onSelected,
   });
 
+  /// The step to show.
   final SingleSelectStep step;
+
+  /// Called when the user selects an option.
   final ButtonPressedCallback onSelected;
 
   @override

@@ -3,6 +3,7 @@ import 'package:survey_flow/survey_flow.dart';
 
 part 'text_request_step.g.dart';
 
+/// Asks for a text.
 @JsonSerializable()
 class TextRequestStep extends SurveyRequestStep {
   const TextRequestStep({

@@ -3,6 +3,7 @@ import 'package:survey_flow/survey_flow.dart';
 
 part 'single_select_step.g.dart';
 
+/// Asks the user to select one option, then goes to the next step.
 @JsonSerializable()
 class SingleSelectStep implements SurveyStep {
   const SingleSelectStep({
@@ -22,6 +23,7 @@ class SingleSelectStep implements SurveyStep {
   @override
   final String? description;
 
+  /// The options, in the order in which they are shown.
   final List<SelectOption> options;
 
   @override

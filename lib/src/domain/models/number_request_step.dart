@@ -3,6 +3,7 @@ import 'package:survey_flow/survey_flow.dart';
 
 part 'number_request_step.g.dart';
 
+/// Asks for a number.
 @JsonSerializable()
 class NumberRequestStep extends SurveyRequestStep {
   const NumberRequestStep({

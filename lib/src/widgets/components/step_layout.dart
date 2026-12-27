@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:survey_flow/src/utils/fill_results.dart';
 import 'package:survey_flow/survey_flow.dart';
 
 /// Below this height, the buttons scroll with the step. It is for a text size
@@ -119,7 +120,7 @@ class _StepLayoutState extends State<StepLayout> {
       return null;
     }
     final double margin = widget.options != null
-        ? SurveyFlowTheme.of(context).theme.dimens.optionItemsMargin
+        ? SurveyFlowTheme.of(context).theme.dimens.optionsToButtonMargin
         : (isModal ? 24.0 : 12.0);
     return Padding(
       key: _footerKey,
@@ -131,16 +132,19 @@ class _StepLayoutState extends State<StepLayout> {
   List<Widget> _texts(BuildContext context) {
     final SurveyFlowThemeData theme = SurveyFlowTheme.of(context).theme;
     return [
-      Text(
-        step.title,
-        textAlign: theme.textStyles.titleTextAlign,
-        style: theme.textStyles.title,
+      Semantics(
+        header: true,
+        child: Text(
+          fillResults(context, step.title),
+          textAlign: theme.textStyles.titleTextAlign,
+          style: theme.textStyles.title,
+        ),
       ),
       if (step.description?.isNotEmpty == true)
         Padding(
           padding: EdgeInsets.only(top: theme.dimens.descriptionToTitleMargin),
           child: Text(
-            step.description!,
+            fillResults(context, step.description!),
             textAlign: theme.textStyles.descriptionTextAlign,
             style: theme.textStyles.description,
           ),

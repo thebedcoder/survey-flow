@@ -13,6 +13,17 @@
 * Fixed "setState() called after dispose()" when the app closes a survey inside a callback. `onSubmit`
   and `onFinish` are not called after the survey is closed
 * A `SurveyRequestStep` with a date type no longer throws when the user taps the field
+* A title or a description can show the result of an earlier step: `{stepId}`. Custom steps can read all
+  results with `SurveyResults.of(context)`
+* Accessibility: selected options are announced as selected, titles are headings, fields are announced
+  with the title, text wraps at large sizes, and Reduce Motion is obeyed. Screen readers ignore images
+  that have no `semanticLabel`
+* **Breaking:** the default background of primary buttons is the primary color of the app, because white
+  text on the Material 3 default color was not readable. In a dark theme, primary buttons and selected
+  options use the inverse primary color
+* The space between the options and the button is `optionsToButtonMargin`, not `optionItemsMargin`
+* `ImagePosition.fill` fills the step when no edges are given
+* API documentation
 
 ## 1.0.3
 

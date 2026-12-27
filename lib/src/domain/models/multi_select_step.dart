@@ -3,6 +3,7 @@ import 'package:survey_flow/survey_flow.dart';
 
 part 'multi_select_step.g.dart';
 
+/// Asks the user to select one or more options.
 @JsonSerializable()
 class MultiSelectStep implements SurveyStep {
   const MultiSelectStep({
@@ -28,9 +29,16 @@ class MultiSelectStep implements SurveyStep {
   @override
   final StepImage? backgroundImage;
 
+  /// The options, in the order in which they are shown.
   final List<SelectOption> options;
+
+  /// The main button.
   final StepButton primaryButton;
+
+  /// The button stays disabled until this number of options is selected.
   final int? minimumAmountOfOptionsSelected;
+
+  /// When this number of options is selected, the others are disabled.
   final int? maximumAmountOfOptionsSelected;
 
   Map<String, dynamic> toJson() => _$MultiSelectStepToJson(this);

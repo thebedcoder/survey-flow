@@ -28,6 +28,7 @@ StepImage _$StepImageFromJson(Map<String, dynamic> json) => StepImage(
       ? null
       : ImagePosition.fromJson(json['position'] as Map<String, dynamic>),
   opacity: (json['opacity'] as num?)?.toDouble() ?? 1.0,
+  semanticLabel: json['semanticLabel'] as String?,
 );
 
 Map<String, dynamic> _$StepImageToJson(StepImage instance) => <String, dynamic>{
@@ -38,6 +39,7 @@ Map<String, dynamic> _$StepImageToJson(StepImage instance) => <String, dynamic>{
   'height': instance.height,
   'opacity': instance.opacity,
   'position': instance.position,
+  'semanticLabel': instance.semanticLabel,
 };
 
 const _$StepImageSourceEnumMap = {

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:survey_flow/src/utils/platform.dart';
 import 'package:survey_flow/survey_flow.dart';
 
+/// A small progress indicator in the style of the platform.
 class StepProgressIndicator extends StatelessWidget {
   const StepProgressIndicator({super.key});
 

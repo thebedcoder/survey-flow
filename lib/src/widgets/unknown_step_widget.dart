@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:survey_flow/src/widgets/components/step_layout.dart';
 import 'package:survey_flow/survey_flow.dart';
 
+/// Tells the developer that a step has no widget.
 class UnknownStepWidget extends StatelessWidget {
   const UnknownStepWidget({
     super.key,
@@ -8,37 +10,23 @@ class UnknownStepWidget extends StatelessWidget {
     required this.onPressed,
   });
 
+  /// The step to show.
   final SurveyStep step;
+
+  /// Called when the user presses a button.
   final ButtonPressedCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
-    final bool isModal = SurveyFlowTheme.of(context).theme.isModal;
-    return StepContainer(
-      step: step,
-      child: Column(
-        mainAxisSize: isModal ? MainAxisSize.min : MainAxisSize.max,
-        children: [
-          if (!isModal) const Spacer(),
-          Text(
-            'There is no predefined widget for ${step.runtimeType}',
-            textAlign: TextAlign.center,
-            style: SurveyFlowTheme.of(context).theme.textStyles.title,
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: 12.0),
-            child: Text(
-              'You can add custom widget handler by providing widgetHandler property to SurveyFlow',
-              textAlign: TextAlign.center,
-              style: SurveyFlowTheme.of(context).theme.textStyles.description,
-            ),
-          ),
-          if (isModal) const SizedBox(height: 24.0) else const Spacer(),
-          StepButtonWidget(
-            stepButton: const StepButton.skip(),
-            onPressed: onPressed,
-          ),
-        ],
+    return StepLayout(
+      step: InformationStep(
+        title: 'There is no predefined widget for ${step.runtimeType}',
+        description: 'You can add custom widget handler by providing widgetHandler property to SurveyFlow',
+        backgroundImage: step.backgroundImage,
+      ),
+      footer: StepButtonWidget(
+        stepButton: const StepButton.skip(),
+        onPressed: onPressed,
       ),
     );
   }

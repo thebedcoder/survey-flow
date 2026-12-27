@@ -1,9 +1,18 @@
 # Analyze before publish: flutter pub publish --dry-run
 # Publish: flutter pub publish
 name: survey_flow
-description: Onboarding/Survey flow manager for Flutter
-repository: https://github.com/theRealGetman/survey-flow
+description: >-
+  Onboarding and survey flows for Flutter, full-screen or in a modal sheet.
+  Build the steps in Dart or load them from JSON, with custom steps and themes.
 version: 2.0.0
+repository: https://github.com/thebedcoder/survey-flow
+issue_tracker: https://github.com/thebedcoder/survey-flow/issues
+topics:
+  - survey
+  - onboarding
+  - quiz
+  - form
+  - ui
 
 environment:
   sdk: ^3.13.0
