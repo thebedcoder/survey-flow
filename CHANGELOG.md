@@ -1,3 +1,14 @@
+## 2.0.0
+
+* **Breaking:** needs Flutter 3.47 and Dart 3.13 or later
+* **Breaking:** uses `package:material_ui` in place of the deprecated `package:flutter/material.dart`.
+  Your app must use `MaterialApp`, `ButtonStyle`, `InputDecoration` and the other Material classes
+  from `package:material_ui/material_ui.dart`. To change the imports, run
+  `dart fix --apply --code=migrate_design_widgets`
+* Works with `intl` 0.20, `lottie` 3 and `flutter_svg` 2.6
+* `json_serializable` is no longer a dependency of your app. If you use it for your own steps, add it to
+  the `dev_dependencies` of your app
+
 ## 1.0.3
 
 * Multi-select button fixed
