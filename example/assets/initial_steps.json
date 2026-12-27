@@ -21,7 +21,7 @@
     "title": "Let's have a little survey",
     "description": "Answer or skip questions, in the end your answers would be submitted",
     "image": {
-      "path": "https://icon-library.com/images/completed-icon/completed-icon-28.jpg"
+      "path": "https://docs.flutter.dev/assets/images/dash/Dash.png"
     },
     "primaryButton": {
       "action": "action:next",

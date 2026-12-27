@@ -37,11 +37,18 @@ void main() async {
   runApp(MyApp(initialSteps: initialSteps, nextSteps: nextSteps));
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key, this.initialSteps, this.nextSteps});
 
   final List<SurveyStep>? initialSteps;
   final List<SurveyStep>? nextSteps;
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  bool _nextStepsShown = false;
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +65,7 @@ class MyApp extends StatelessWidget {
             ),
             themeData: customTheme,
             initialSteps:
-                initialSteps ??
+                widget.initialSteps ??
                 const [
                   Mocks.informationStep,
                   Mocks.informationStepWithImage,
@@ -83,21 +90,16 @@ class MyApp extends StatelessWidget {
                 return StepActions.next;
               },
             },
-            widgetHandler:
-                (
-                  BuildContext context,
-                  SurveyStep step,
-                  ButtonPressedCallback onPressed,
-                ) {
-                  if (step is CustomSurveyStep) {
-                    return CustomStepWidget(step: step, onPressed: onPressed);
-                  }
-                  return null;
-                },
+            widgetHandler: _buildCustomStep,
             onSubmit: (results) async {
               debugPrint('>>> SUBMIT $results');
               await Future.delayed(const Duration(seconds: 3));
-              return nextSteps ??
+              // show the next steps only one time, then finish the survey
+              if (_nextStepsShown) {
+                return [];
+              }
+              _nextStepsShown = true;
+              return widget.nextSteps ??
                   [
                     Mocks.informationStepWithLottie,
                     // Mocks.multiSelect,
@@ -106,11 +108,25 @@ class MyApp extends StatelessWidget {
             },
             onFinish: () {
               debugPrint('>>> FINISHED');
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('The survey is finished')),
+              );
             },
           );
         },
       ),
     );
+  }
+
+  Widget? _buildCustomStep(
+    BuildContext context,
+    SurveyStep step,
+    ButtonPressedCallback onPressed,
+  ) {
+    if (step is CustomSurveyStep) {
+      return CustomStepWidget(step: step, onPressed: onPressed);
+    }
+    return null;
   }
 
   Future<void> _showModalSurvey(BuildContext context) {
@@ -135,6 +151,7 @@ class MyApp extends StatelessWidget {
           // Mocks.informationStepWithLottie,
         ];
       },
+      widgetHandler: _buildCustomStep,
       actionHandler: {
         'action:notificationsPermission': ([StepResult? result]) async {
           debugPrint('REQUEST NOTIFICATION PERMISSION');
@@ -259,7 +276,7 @@ class Mocks {
     description:
         'Answer or skip questions, in the end your answers would be submitted',
     image: StepImage.image(
-      'https://icon-library.com/images/completed-icon/completed-icon-28.jpg',
+      'https://docs.flutter.dev/assets/images/dash/Dash.png',
       source: StepImageSource.network,
     ),
     primaryButton: StepButton.next(),
