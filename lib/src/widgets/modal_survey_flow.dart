@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:survey_flow/src/utils/default_text_colors.dart';
 import 'package:survey_flow/src/utils/reduce_motion.dart';
 import 'package:survey_flow/survey_flow.dart';
 
@@ -83,6 +84,8 @@ class _ModalSurveyFlowState extends State<_ModalSurveyFlow> {
     final result = await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      // a tall sheet stays below the status bar
+      useSafeArea: true,
       sheetAnimationStyle: reducesMotion(context)
           ? AnimationStyle.noAnimation
           : null,
@@ -98,7 +101,13 @@ class _ModalSurveyFlowState extends State<_ModalSurveyFlow> {
           _sheetRoute = route;
         }
         return SurveyFlowTheme(
-          theme: widget.themeData,
+          theme: withDefaultTextColors(
+            widget.themeData,
+            background:
+                Theme.of(context).bottomSheetTheme.modalBackgroundColor ??
+                Theme.of(context).bottomSheetTheme.backgroundColor ??
+                Theme.of(context).colorScheme.surfaceContainerLow,
+          ),
           child: SurveyResults(
             results: results,
             steps: steps,

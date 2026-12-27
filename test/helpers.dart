@@ -44,11 +44,13 @@ Future<SurveyLog> pumpSurvey(
 /// step.
 Future<SurveyLog> pumpModalSurvey(
   WidgetTester tester,
-  List<SurveyStep> steps,
-) async {
+  List<SurveyStep> steps, {
+  ThemeData? theme,
+}) async {
   final log = SurveyLog();
   await tester.pumpWidget(
     MaterialApp(
+      theme: theme,
       home: Builder(
         builder: (context) => TextButton(
           onPressed: () => showModalSurveyFlow(

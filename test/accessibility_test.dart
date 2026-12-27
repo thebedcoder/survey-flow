@@ -133,6 +133,59 @@ void main() {
     }
   });
 
+  const dark = SFColors(background: Color(0xff1e1f1f), option: Colors.black26);
+  const light = SFColors(background: Colors.white, option: Colors.white);
+  final themes = <String, (ThemeData, SFColors)>{
+    'dark app': (ThemeData.dark(), const SFColors()),
+    'dark survey in a light app': (ThemeData.light(), dark),
+    'light survey in a dark app': (ThemeData.dark(), light),
+  };
+  for (final MapEntry(key: name, value: (theme, colors)) in themes.entries) {
+    for (final step in const [
+      MultiSelectStep(
+        title: 'Title',
+        description: 'Description',
+        options: [SelectOption(text: 'Red', description: 'Warm', value: 1)],
+      ),
+      TextRequestStep(
+        title: 'Title',
+        description: 'Description',
+        secondaryButton: StepButton.skip(text: 'Skip'),
+      ),
+    ]) {
+      testWidgets('text is readable: $name, ${step.runtimeType}', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            home: SurveyFlow(
+              initialSteps: [step],
+              themeData: SurveyFlowThemeData(colors: colors),
+              onFinish: () {},
+            ),
+          ),
+        );
+        if (step is TextRequestStep) {
+          await tester.enterText(find.byType(TextField), 'Ada');
+          await tester.pumpAndSettle();
+        }
+
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+      });
+    }
+  }
+
+  testWidgets('text is readable in a modal survey in a dark app', (
+    tester,
+  ) async {
+    await pumpModalSurvey(tester, const [
+      MultiSelectStep(title: 'Title', description: 'Text', options: _options),
+    ], theme: ThemeData.dark());
+
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+  });
+
   testWidgets('a change of Reduce Motion does not restart a modal survey', (
     tester,
   ) async {

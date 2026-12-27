@@ -1,20 +1,20 @@
 part of 'survey_flow_theme.dart';
 
 /// The text styles of a survey.
+///
+/// A style with no color is black on a light background and white on a dark background.
 class SFTextStyles {
   const SFTextStyles({
     this.title = const TextStyle(
       fontWeight: FontWeight.w500,
       fontSize: 24.0,
       height: 30.0 / 24.0,
-      color: Colors.black,
     ),
     this.titleTextAlign = TextAlign.center,
     this.description = const TextStyle(
       fontWeight: FontWeight.w400,
       fontSize: 16.0,
       height: 20.0 / 16.0,
-      color: Colors.black,
     ),
     this.descriptionTextAlign = TextAlign.center,
     this.primaryButton = const TextStyle(
@@ -27,13 +27,11 @@ class SFTextStyles {
       fontWeight: FontWeight.w400,
       fontSize: 16.0,
       height: 1.0,
-      color: Colors.black,
     ),
     this.option = const TextStyle(
       fontWeight: FontWeight.w400,
       fontSize: 16.0,
       height: 1.0,
-      color: Colors.black,
     ),
     this.optionSelected = const TextStyle(
       fontWeight: FontWeight.w400,
@@ -45,7 +43,6 @@ class SFTextStyles {
       fontWeight: FontWeight.w400,
       fontSize: 12.0,
       height: 1.0,
-      color: Color(0xff616161),
     ),
     this.optionSelectedDescription = const TextStyle(
       fontWeight: FontWeight.w400,
@@ -57,7 +54,6 @@ class SFTextStyles {
       fontWeight: FontWeight.w400,
       fontSize: 16.0,
       height: 20.0 / 16.0,
-      color: Colors.black,
     ),
   });
 

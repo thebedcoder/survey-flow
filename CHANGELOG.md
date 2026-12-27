@@ -21,6 +21,8 @@
 * **Breaking:** the default background of primary buttons is the primary color of the app, because white
   text on the Material 3 default color was not readable. In a dark theme, primary buttons and selected
   options use the inverse primary color
+* The default text is white on a dark background. Before, it was always black
+* A tall modal survey stays below the status bar
 * The space between the options and the button is `optionsToButtonMargin`, not `optionItemsMargin`
 * `ImagePosition.fill` fills the step when no edges are given
 * API documentation

@@ -37,6 +37,20 @@ void main() {
     }
   }
 
+  testWidgets('a tall modal stays below the status bar', (tester) async {
+    setScreen(tester, const Size(402, 874));
+    tester.view.padding = const FakeViewPadding(top: 62);
+    tester.view.viewPadding = const FakeViewPadding(top: 62);
+
+    await pumpModalSurvey(tester, [steps['multi select']!]);
+
+    expect(
+      tester.getTopLeft(find.byType(BottomSheet)).dy,
+      greaterThanOrEqualTo(62),
+    );
+    expect(tester.getTopLeft(find.text('Many')).dy, greaterThan(62));
+  });
+
   group('the keyboard covers a part of a text step:', () {
     const step = TextRequestStep(
       title: 'A question that needs more than one line on a small screen',
