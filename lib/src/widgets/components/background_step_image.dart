@@ -1,11 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:survey_flow/survey_flow.dart';
 
 class BackgroundStepImage extends StatelessWidget {
-  const BackgroundStepImage({
-    Key? key,
-    required this.image,
-  }) : super(key: key);
+  const BackgroundStepImage({super.key, required this.image});
 
   final StepImage image;
 
@@ -19,9 +16,7 @@ class BackgroundStepImage extends StatelessWidget {
           right: position.right,
           top: position.top,
           bottom: position.bottom,
-          child: StepImageWidget(
-            image: image,
-          ),
+          child: StepImageWidget(image: image),
         );
       }
       return Positioned(
@@ -29,9 +24,7 @@ class BackgroundStepImage extends StatelessWidget {
         right: position.right,
         top: position.top,
         bottom: position.bottom,
-        child: StepImageWidget(
-          image: image,
-        ),
+        child: StepImageWidget(image: image),
       );
     }
     return StepImageWidget(image: image);

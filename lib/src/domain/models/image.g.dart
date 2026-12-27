@@ -7,30 +7,38 @@ part of 'image.dart';
 // **************************************************************************
 
 StepImage _$StepImageFromJson(Map<String, dynamic> json) => StepImage(
-      path: json['path'] as String,
-      source: $enumDecodeNullable(_$StepImageSourceEnumMap, json['source'],
-              unknownValue: StepImageSource.network) ??
-          StepImageSource.network,
-      type: $enumDecodeNullable(_$StepImageTypeEnumMap, json['type'],
-              unknownValue: StepImageType.image) ??
-          StepImageType.image,
-      width: (json['width'] as num?)?.toDouble(),
-      height: (json['height'] as num?)?.toDouble(),
-      position: json['position'] == null
-          ? null
-          : ImagePosition.fromJson(json['position'] as Map<String, dynamic>),
-      opacity: (json['opacity'] as num?)?.toDouble() ?? 1.0,
-    );
+  path: json['path'] as String,
+  source:
+      $enumDecodeNullable(
+        _$StepImageSourceEnumMap,
+        json['source'],
+        unknownValue: StepImageSource.network,
+      ) ??
+      StepImageSource.network,
+  type:
+      $enumDecodeNullable(
+        _$StepImageTypeEnumMap,
+        json['type'],
+        unknownValue: StepImageType.image,
+      ) ??
+      StepImageType.image,
+  width: (json['width'] as num?)?.toDouble(),
+  height: (json['height'] as num?)?.toDouble(),
+  position: json['position'] == null
+      ? null
+      : ImagePosition.fromJson(json['position'] as Map<String, dynamic>),
+  opacity: (json['opacity'] as num?)?.toDouble() ?? 1.0,
+);
 
 Map<String, dynamic> _$StepImageToJson(StepImage instance) => <String, dynamic>{
-      'path': instance.path,
-      'source': _$StepImageSourceEnumMap[instance.source]!,
-      'type': _$StepImageTypeEnumMap[instance.type]!,
-      'width': instance.width,
-      'height': instance.height,
-      'opacity': instance.opacity,
-      'position': instance.position,
-    };
+  'path': instance.path,
+  'source': _$StepImageSourceEnumMap[instance.source]!,
+  'type': _$StepImageTypeEnumMap[instance.type]!,
+  'width': instance.width,
+  'height': instance.height,
+  'opacity': instance.opacity,
+  'position': instance.position,
+};
 
 const _$StepImageSourceEnumMap = {
   StepImageSource.local: 'local',

@@ -4,10 +4,7 @@ part 'step_result.g.dart';
 
 @JsonSerializable()
 class StepResult {
-  const StepResult({
-    required this.stepId,
-    required this.value,
-  });
+  const StepResult({required this.stepId, required this.value});
 
   final String stepId;
   final dynamic value;

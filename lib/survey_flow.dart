@@ -1,4 +1,4 @@
-library survey_flow;
+library;
 
 export 'src/domain/models/models.dart';
 export 'src/utils/utils.dart';

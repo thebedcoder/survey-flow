@@ -1,14 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:survey_flow/survey_flow.dart';
 
 class StepButtonWidget extends StatefulWidget {
   const StepButtonWidget({
-    Key? key,
+    super.key,
     required this.stepButton,
     required this.onPressed,
     this.enabled = true,
     this.stepValue,
-  }) : super(key: key);
+  });
 
   final StepButton stepButton;
   final ButtonPressedCallback onPressed;
@@ -107,10 +107,6 @@ class _StepButtonWidgetState extends State<StepButtonWidget> {
   }
 
   Widget _title(BuildContext context) {
-    return Text(
-      stepButton.text,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-    );
+    return Text(stepButton.text, maxLines: 1, overflow: TextOverflow.ellipsis);
   }
 }

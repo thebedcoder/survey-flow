@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:survey_flow/survey_flow.dart';
 
 class SingleSelectStepWidget extends StatefulWidget {
   const SingleSelectStepWidget({
-    Key? key,
+    super.key,
     required this.step,
     required this.onSelected,
-  }) : super(key: key);
+  });
 
   final SingleSelectStep step;
   final ButtonPressedCallback onSelected;
@@ -99,10 +99,7 @@ class _SingleSelectStepWidgetState extends State<SingleSelectStepWidget> {
 
             await widget.onSelected(
               option,
-              StepResult(
-                stepId: step.id ?? 'not defined',
-                value: option.value,
-              ),
+              StepResult(stepId: step.id ?? 'not defined', value: option.value),
             );
 
             setState(() {

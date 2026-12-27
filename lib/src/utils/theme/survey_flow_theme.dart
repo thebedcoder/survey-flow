@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:survey_flow/survey_flow.dart';
 
 part 'button_style.dart';
@@ -29,11 +29,7 @@ class SurveyFlowThemeData {
 }
 
 class SurveyFlowTheme extends InheritedWidget {
-  const SurveyFlowTheme({
-    super.key,
-    required this.theme,
-    required Widget child,
-  }) : super(child: child);
+  const SurveyFlowTheme({super.key, required this.theme, required super.child});
 
   static SurveyFlowTheme of(BuildContext context) {
     return context.dependOnInheritedWidgetOfExactType<SurveyFlowTheme>()!;

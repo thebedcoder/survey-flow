@@ -7,16 +7,17 @@ part of 'select_option.dart';
 // **************************************************************************
 
 SelectOption _$SelectOptionFromJson(Map<String, dynamic> json) => SelectOption(
-      text: json['text'] as String,
-      value: json['value'],
-      id: json['id'] as String?,
-      description: json['description'] as String?,
-      action: json['action'] as String? ?? StepActions.next,
-      navigationConditions: (json['navigationConditions'] as List<dynamic>?)
-          ?.map((e) =>
-              ButtonNavigationCondition.fromJson(e as Map<String, dynamic>))
-          .toList(),
-    );
+  text: json['text'] as String,
+  value: json['value'],
+  id: json['id'] as String?,
+  description: json['description'] as String?,
+  action: json['action'] as String? ?? StepActions.next,
+  navigationConditions: (json['navigationConditions'] as List<dynamic>?)
+      ?.map(
+        (e) => ButtonNavigationCondition.fromJson(e as Map<String, dynamic>),
+      )
+      .toList(),
+);
 
 Map<String, dynamic> _$SelectOptionToJson(SelectOption instance) =>
     <String, dynamic>{

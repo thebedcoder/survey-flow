@@ -1,26 +1,25 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:survey_flow/survey_flow.dart';
 
 class SelectionOptionWidget extends StatelessWidget {
   const SelectionOptionWidget({
-    Key? key,
+    super.key,
     required this.option,
     required this.onSelected,
     this.selected = false,
     this.loading = false,
     this.multi = false,
     this.enabled = true,
-  }) : super(key: key);
+  });
 
   const SelectionOptionWidget.multi({
-    Key? key,
+    super.key,
     required this.option,
     required this.onSelected,
     this.selected = false,
     this.loading = false,
     this.enabled = true,
-  })  : multi = true,
-        super(key: key);
+  }) : multi = true;
 
   final SelectOption option;
   final Function(SelectOption option) onSelected;
@@ -32,18 +31,21 @@ class SelectionOptionWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return OutlinedButton(
-      style: SurveyFlowTheme.of(context).theme.buttonStyles.selectOption ??
+      style:
+          SurveyFlowTheme.of(context).theme.buttonStyles.selectOption ??
           SFButtonStyles.getSelectOptionDefault(context).copyWith(
-            backgroundColor:
-                MaterialStateProperty.all(_getBackgroundColor(context)),
+            backgroundColor: WidgetStateProperty.all(
+              _getBackgroundColor(context),
+            ),
           ),
       onPressed: (!enabled && !selected) || loading
           ? null
           : () {
               onSelected(option);
             },
-      child:
-          loading && selected && !multi ? _loading(context) : _title(context),
+      child: loading && selected && !multi
+          ? _loading(context)
+          : _title(context),
     );
   }
 
@@ -51,9 +53,7 @@ class SelectionOptionWidget extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Expanded(
-          child: _title(context),
-        ),
+        Expanded(child: _title(context)),
         const SizedBox(width: 12.0),
         const StepProgressIndicator(),
       ],
@@ -89,7 +89,8 @@ class SelectionOptionWidget extends StatelessWidget {
 
   Color? _getBackgroundColor(BuildContext context) {
     if (!enabled && !selected) {
-      return SurveyFlowTheme.of(context).theme.colors.option?.withOpacity(0.5);
+      return SurveyFlowTheme.of(context).theme.colors.option
+          ?.withValues(alpha: 0.5);
     } else if (selected) {
       return _getSelectedColor(context);
     }
@@ -99,13 +100,9 @@ class SelectionOptionWidget extends StatelessWidget {
   TextStyle _getTitleStyle(BuildContext context) {
     if (!enabled && !selected) {
       return SurveyFlowTheme.of(context).theme.textStyles.option.copyWith(
-            color: SurveyFlowTheme.of(context)
-                .theme
-                .textStyles
-                .option
-                .color
-                ?.withOpacity(0.5),
-          );
+        color: SurveyFlowTheme.of(context).theme.textStyles.option.color
+            ?.withValues(alpha: 0.5),
+      );
     } else if (selected) {
       return SurveyFlowTheme.of(context).theme.textStyles.optionSelected;
     }
@@ -114,17 +111,14 @@ class SelectionOptionWidget extends StatelessWidget {
 
   TextStyle _getDescriptionStyle(BuildContext context) {
     if (!enabled && !selected) {
-      return SurveyFlowTheme.of(context)
-          .theme
-          .textStyles
-          .optionDescription
+      return SurveyFlowTheme.of(context).theme.textStyles.optionDescription
           .copyWith(
             color: SurveyFlowTheme.of(context)
                 .theme
                 .textStyles
                 .optionDescription
                 .color
-                ?.withOpacity(0.5),
+                ?.withValues(alpha: 0.5),
           );
     } else if (selected) {
       return SurveyFlowTheme.of(context)

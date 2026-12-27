@@ -34,9 +34,7 @@ class SurveyRequestStep implements SurveyStep {
   final RequestType type;
   final StepButton primaryButton;
   final StepButton? secondaryButton;
-  @JsonKey(
-    unknownEnumValue: ButtonsAlignment.vertical,
-  )
+  @JsonKey(unknownEnumValue: ButtonsAlignment.vertical)
   final ButtonsAlignment buttonsAlignment;
 
   Map<String, dynamic> toJson() => _$SurveyRequestStepToJson(this);

@@ -10,8 +10,11 @@ SurveyRequestStep _$SurveyRequestStepFromJson(Map<String, dynamic> json) =>
     SurveyRequestStep(
       id: json['id'] as String?,
       title: json['title'] as String,
-      type: $enumDecode(_$RequestTypeEnumMap, json['type'],
-          unknownValue: RequestType.text),
+      type: $enumDecode(
+        _$RequestTypeEnumMap,
+        json['type'],
+        unknownValue: RequestType.text,
+      ),
       hint: json['hint'] as String?,
       description: json['description'] as String?,
       primaryButton: json['primaryButton'] == null
@@ -20,13 +23,17 @@ SurveyRequestStep _$SurveyRequestStepFromJson(Map<String, dynamic> json) =>
       secondaryButton: json['secondaryButton'] == null
           ? null
           : StepButton.fromJson(
-              json['secondaryButton'] as Map<String, dynamic>),
+              json['secondaryButton'] as Map<String, dynamic>,
+            ),
       backgroundImage: json['backgroundImage'] == null
           ? null
           : StepImage.fromJson(json['backgroundImage'] as Map<String, dynamic>),
-      buttonsAlignment: $enumDecodeNullable(
-              _$ButtonsAlignmentEnumMap, json['buttonsAlignment'],
-              unknownValue: ButtonsAlignment.vertical) ??
+      buttonsAlignment:
+          $enumDecodeNullable(
+            _$ButtonsAlignmentEnumMap,
+            json['buttonsAlignment'],
+            unknownValue: ButtonsAlignment.vertical,
+          ) ??
           ButtonsAlignment.vertical,
     );
 

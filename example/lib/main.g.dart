@@ -11,8 +11,9 @@ CustomSurveyStep _$CustomSurveyStepFromJson(Map<String, dynamic> json) =>
       id: json['id'] as String,
       title: json['title'] as String,
       description: json['description'] as String,
-      primaryButton:
-          StepButton.fromJson(json['primaryButton'] as Map<String, dynamic>),
+      primaryButton: StepButton.fromJson(
+        json['primaryButton'] as Map<String, dynamic>,
+      ),
       image: StepImage.fromJson(json['image'] as Map<String, dynamic>),
       backgroundImage: json['backgroundImage'] == null
           ? null

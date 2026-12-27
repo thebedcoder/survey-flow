@@ -1,22 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lottie/lottie.dart';
 import 'package:survey_flow/survey_flow.dart';
 
 class StepImageWidget extends StatelessWidget {
-  const StepImageWidget({
-    Key? key,
-    required this.image,
-  }) : super(key: key);
+  const StepImageWidget({super.key, required this.image});
 
   final StepImage image;
 
   @override
   Widget build(BuildContext context) {
-    return Opacity(
-      opacity: image.opacity,
-      child: _getImage(context),
-    );
+    return Opacity(opacity: image.opacity, child: _getImage(context));
   }
 
   Widget _getImage(BuildContext context) {

@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:survey_flow/survey_flow.dart';
@@ -11,41 +11,34 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // add converter for custom step
-  stepsConverters.addAll({
-    'customStep': (v) => CustomSurveyStep.fromJson(v),
-  });
+  stepsConverters.addAll({'customStep': (v) => CustomSurveyStep.fromJson(v)});
 
   // use SurveyStepConverter to parse steps
-  final String initialStepsData =
-      await rootBundle.loadString("assets/initial_steps.json");
+  final String initialStepsData = await rootBundle.loadString(
+    "assets/initial_steps.json",
+  );
   final List<dynamic> initialStepsDecoded = jsonDecode(initialStepsData);
-  final String nextStepsData =
-      await rootBundle.loadString("assets/next_steps.json");
+  final String nextStepsData = await rootBundle.loadString(
+    "assets/next_steps.json",
+  );
   final List<dynamic> nextStepsDecoded = jsonDecode(nextStepsData);
 
   final List<SurveyStep> initialSteps = initialStepsDecoded
-      .map((e) =>
-          const SurveyStepConverter().fromJson(e as Map<String, dynamic>?))
+      .map(
+        (e) => const SurveyStepConverter().fromJson(e as Map<String, dynamic>?),
+      )
       .toList();
   final List<SurveyStep> nextSteps = nextStepsDecoded
-      .map((e) =>
-          const SurveyStepConverter().fromJson(e as Map<String, dynamic>?))
+      .map(
+        (e) => const SurveyStepConverter().fromJson(e as Map<String, dynamic>?),
+      )
       .toList();
 
-  runApp(
-    MyApp(
-      initialSteps: initialSteps,
-      nextSteps: nextSteps,
-    ),
-  );
+  runApp(MyApp(initialSteps: initialSteps, nextSteps: nextSteps));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({
-    super.key,
-    this.initialSteps,
-    this.nextSteps,
-  });
+  const MyApp({super.key, this.initialSteps, this.nextSteps});
 
   final List<SurveyStep>? initialSteps;
   final List<SurveyStep>? nextSteps;
@@ -54,70 +47,69 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Flutter Demo',
-      theme: ThemeData(
-        primarySwatch: Colors.green,
+      theme: ThemeData(primarySwatch: Colors.green),
+      home: Builder(
+        builder: (context) {
+          return SurveyFlow(
+            backgroundImage: const StepImage.svg(
+              'assets/badge.svg',
+              source: StepImageSource.local,
+              position: ImagePosition(right: 0.0, top: 0.0),
+            ),
+            themeData: customTheme,
+            initialSteps:
+                initialSteps ??
+                const [
+                  Mocks.informationStep,
+                  Mocks.informationStepWithImage,
+                  Mocks.singleSelect,
+                  Mocks.multiSelect,
+                  Mocks.numberRequestStep,
+                  Mocks.textRequestStep,
+                  Mocks.timeRequestStep,
+                  Mocks.dateRequestStep,
+                  Mocks.dateAndTimeRequestStep,
+                  Mocks.customStep,
+                ],
+            actionHandler: {
+              'action:notificationsPermission': ([StepResult? result]) async {
+                debugPrint('REQUEST NOTIFICATION PERMISSION');
+                await Future.delayed(Duration(seconds: 2));
+                return StepActions.next;
+              },
+              'action:showBottomSheetSurvey': ([StepResult? result]) async {
+                debugPrint('showBottomSheetSurvey');
+                await _showModalSurvey(context);
+                return StepActions.next;
+              },
+            },
+            widgetHandler:
+                (
+                  BuildContext context,
+                  SurveyStep step,
+                  ButtonPressedCallback onPressed,
+                ) {
+                  if (step is CustomSurveyStep) {
+                    return CustomStepWidget(step: step, onPressed: onPressed);
+                  }
+                  return null;
+                },
+            onSubmit: (results) async {
+              debugPrint('>>> SUBMIT $results');
+              await Future.delayed(const Duration(seconds: 3));
+              return nextSteps ??
+                  [
+                    Mocks.informationStepWithLottie,
+                    // Mocks.multiSelect,
+                    // Mocks.dateRequestStep,
+                  ];
+            },
+            onFinish: () {
+              debugPrint('>>> FINISHED');
+            },
+          );
+        },
       ),
-      home: Builder(builder: (context) {
-        return SurveyFlow(
-          backgroundImage: const StepImage.svg(
-            'assets/badge.svg',
-            source: StepImageSource.local,
-            position: ImagePosition(right: 0.0, top: 0.0),
-          ),
-          themeData: customTheme,
-          initialSteps: initialSteps ??
-              const [
-                Mocks.informationStep,
-                Mocks.informationStepWithImage,
-                Mocks.singleSelect,
-                Mocks.multiSelect,
-                Mocks.numberRequestStep,
-                Mocks.textRequestStep,
-                Mocks.timeRequestStep,
-                Mocks.dateRequestStep,
-                Mocks.dateAndTimeRequestStep,
-                Mocks.customStep,
-              ],
-          actionHandler: {
-            'action:notificationsPermission': ([StepResult? result]) async {
-              print('REQUEST NOTIFICATION PERMISSION');
-              await Future.delayed(Duration(seconds: 2));
-              return StepActions.next;
-            },
-            'action:showBottomSheetSurvey': ([StepResult? result]) async {
-              print('showBottomSheetSurvey');
-              await _showModalSurvey(context);
-              return StepActions.next;
-            },
-          },
-          widgetHandler: (
-            BuildContext context,
-            SurveyStep step,
-            ButtonPressedCallback onPressed,
-          ) {
-            if (step is CustomSurveyStep) {
-              return CustomStepWidget(
-                step: step,
-                onPressed: onPressed,
-              );
-            }
-            return null;
-          },
-          onSubmit: (results) async {
-            print('>>> SUBMIT $results');
-            await Future.delayed(const Duration(seconds: 3));
-            return nextSteps ??
-                [
-                  Mocks.informationStepWithLottie,
-                  // Mocks.multiSelect,
-                  // Mocks.dateRequestStep,
-                ];
-          },
-          onFinish: () {
-            print('>>> FINISHED');
-          },
-        );
-      }),
     );
   }
 
@@ -137,7 +129,7 @@ class MyApp extends StatelessWidget {
         Mocks.customStep,
       ],
       onSubmit: (results) async {
-        print('>>> MODAL SUBMIT $results');
+        debugPrint('>>> MODAL SUBMIT $results');
         await Future.delayed(const Duration(seconds: 3));
         return [
           // Mocks.informationStepWithLottie,
@@ -145,23 +137,21 @@ class MyApp extends StatelessWidget {
       },
       actionHandler: {
         'action:notificationsPermission': ([StepResult? result]) async {
-          print('REQUEST NOTIFICATION PERMISSION');
+          debugPrint('REQUEST NOTIFICATION PERMISSION');
           await Future.delayed(Duration(seconds: 2));
           return StepActions.next;
         },
       },
       onFinish: () {
         Navigator.of(context).pop();
-        print('>>> MODAL FINISHED');
+        debugPrint('>>> MODAL FINISHED');
       },
     );
   }
 
   SurveyFlowThemeData get customTheme {
     return SurveyFlowThemeData(
-      dimens: const SFDimens(
-        buttonBorderRadius: 8.0,
-      ),
+      dimens: const SFDimens(buttonBorderRadius: 8.0),
       colors: const SFColors(
         background: Color(0xff1e1f1f),
         button: Color(0xff009473),
@@ -182,7 +172,7 @@ class MyApp extends StatelessWidget {
           fontWeight: FontWeight.w400,
           fontSize: 16.0,
           height: 20.0 / 16.0,
-          color: Colors.white.withOpacity(0.7),
+          color: Colors.white.withValues(alpha: 0.7),
         ),
         secondaryButton: const TextStyle(
           fontWeight: FontWeight.w400,
@@ -200,7 +190,7 @@ class MyApp extends StatelessWidget {
           fontWeight: FontWeight.w400,
           fontSize: 12.0,
           height: 1.0,
-          color: Colors.white.withOpacity(0.7),
+          color: Colors.white.withValues(alpha: 0.7),
         ),
         textField: const TextStyle(
           fontWeight: FontWeight.w400,
@@ -215,17 +205,14 @@ class MyApp extends StatelessWidget {
           return InputDecoration(
             labelText: step.hint,
             floatingLabelAlignment: FloatingLabelAlignment.center,
-            labelStyle: SurveyFlowTheme.of(context)
-                .theme
-                .textStyles
-                .description
+            labelStyle: SurveyFlowTheme.of(context).theme.textStyles.description
                 .copyWith(
                   color: SurveyFlowTheme.of(context)
                       .theme
                       .textStyles
                       .description
                       .color
-                      ?.withOpacity(0.5),
+                      ?.withValues(alpha: 0.5),
                 ),
             contentPadding: EdgeInsets.symmetric(
               vertical: SurveyFlowTheme.of(context)
@@ -254,7 +241,8 @@ class MyApp extends StatelessWidget {
 class Mocks {
   static const InformationStep informationStep = InformationStep(
     title: 'Let`s have a little survey',
-    description: 'Answer or skip questions, in the end your answers would be submitted',
+    description:
+        'Answer or skip questions, in the end your answers would be submitted',
     image: StepImage.svg(
       'https://www.svgrepo.com/show/24762/round-done-button.svg',
       source: StepImageSource.network,
@@ -268,7 +256,8 @@ class Mocks {
 
   static const InformationStep informationStepWithImage = InformationStep(
     title: 'Let`s have a little survey',
-    description: 'Answer or skip questions, in the end your answers would be submitted',
+    description:
+        'Answer or skip questions, in the end your answers would be submitted',
     image: StepImage.image(
       'https://icon-library.com/images/completed-icon/completed-icon-28.jpg',
       source: StepImageSource.network,
@@ -279,7 +268,8 @@ class Mocks {
 
   static const InformationStep informationStepWithLottie = InformationStep(
     title: 'Let`s have a little survey',
-    description: 'Answer or skip questions, in the end your answers would be submitted',
+    description:
+        'Answer or skip questions, in the end your answers would be submitted',
     image: StepImage.lottie(
       'assets/lottie/task-completed.json',
       source: StepImageSource.local,
@@ -294,13 +284,10 @@ class Mocks {
     options: [
       SelectOption(
         text: 'Custom navigation option',
-        description:
-            'If you select this option number_request_step would be opened next',
+        description: 'If you select this option number_request_step would be opened next',
         value: 'option_1',
         navigationConditions: [
-          ButtonNavigationCondition(
-            nextStepId: 'number_request_step',
-          ),
+          ButtonNavigationCondition(nextStepId: 'number_request_step'),
         ],
       ),
       SelectOption(
@@ -314,10 +301,7 @@ class Mocks {
             'Option long description that should take at least two rows',
         value: 'option_3',
       ),
-      SelectOption(
-        text: 'Option 4',
-        value: 'option_4',
-      ),
+      SelectOption(text: 'Option 4', value: 'option_4'),
     ],
   );
 
@@ -332,31 +316,24 @@ class Mocks {
         description: 'Option description',
         value: 'option_1',
       ),
-      SelectOption(
-        text: 'Option 2',
-        value: 'option_2',
-      ),
+      SelectOption(text: 'Option 2', value: 'option_2'),
       SelectOption(
         text: 'Option 3',
         description:
             'Option long description that should take at least two rows',
         value: 'option_3',
       ),
-      SelectOption(
-        text: 'Option 4',
-        value: 'option_4',
-      ),
+      SelectOption(text: 'Option 4', value: 'option_4'),
     ],
   );
 
   static const NumberRequestStep numberRequestStep = NumberRequestStep(
     id: 'number_request_step',
     title: 'What is your age?',
-    description: 'Enter your age. If you are younger than 18, you can`t move forward',
+    description:
+        'Enter your age. If you are younger than 18, you can`t move forward',
     hint: 'Your age',
-    primaryButton: StepButton.next(
-      predicate: ButtonPredicate.moreThan(18),
-    ),
+    primaryButton: StepButton.next(predicate: ButtonPredicate.moreThan(18)),
     secondaryButton: StepButton.skip(),
   );
 
@@ -384,7 +361,8 @@ class Mocks {
 
   static const DateRequestStep dateAndTimeRequestStep = DateRequestStep(
     title: 'When you want to have a meeting?',
-    description: 'Select date and time that is good for you to have a video call',
+    description:
+        'Select date and time that is good for you to have a video call',
     hint: 'Meeting date and time',
     type: RequestType.dateAndTime,
     primaryButton: StepButton.next(),
@@ -437,10 +415,10 @@ class CustomSurveyStep implements SurveyStep {
 
 class CustomStepWidget extends StatelessWidget {
   const CustomStepWidget({
-    Key? key,
+    super.key,
     required this.step,
     required this.onPressed,
-  }) : super(key: key);
+  });
 
   final CustomSurveyStep step;
   final ButtonPressedCallback onPressed;
@@ -453,9 +431,7 @@ class CustomStepWidget extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Spacer(),
-          StepImageWidget(
-            image: step.image,
-          ),
+          StepImageWidget(image: step.image),
           const SizedBox(height: 24.0),
           Text(
             step.title,

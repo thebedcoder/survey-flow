@@ -7,13 +7,13 @@ part of 'unknown_step.dart';
 // **************************************************************************
 
 UnknownStep _$UnknownStepFromJson(Map<String, dynamic> json) => UnknownStep(
-      title: json['title'] as String,
-      id: json['id'] as String?,
-      description: json['description'] as String?,
-      backgroundImage: json['backgroundImage'] == null
-          ? null
-          : StepImage.fromJson(json['backgroundImage'] as Map<String, dynamic>),
-    );
+  title: json['title'] as String,
+  id: json['id'] as String?,
+  description: json['description'] as String?,
+  backgroundImage: json['backgroundImage'] == null
+      ? null
+      : StepImage.fromJson(json['backgroundImage'] as Map<String, dynamic>),
+);
 
 Map<String, dynamic> _$UnknownStepToJson(UnknownStep instance) =>
     <String, dynamic>{

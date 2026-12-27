@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:survey_flow/survey_flow.dart';
 
 class MultiSelectStepWidget extends StatefulWidget {
   const MultiSelectStepWidget({
-    Key? key,
+    super.key,
     required this.step,
     required this.onPressed,
-  }) : super(key: key);
+  });
 
   final MultiSelectStep step;
   final ButtonPressedCallback onPressed;
@@ -99,10 +99,7 @@ class _MultiSelectStepWidgetState extends State<MultiSelectStepWidget> {
 
     await widget.onPressed(
       button,
-      StepResult(
-        stepId: step.id ?? 'not defined',
-        value: _selected,
-      ),
+      StepResult(stepId: step.id ?? 'not defined', value: _selected),
     );
 
     setState(() {
@@ -144,7 +141,7 @@ class _MultiSelectStepWidgetState extends State<MultiSelectStepWidget> {
   Widget _button(BuildContext context) {
     final bool fullWidth =
         SurveyFlowTheme.of(context).theme.buttonStyles.buttonWidth ==
-            SFButtonWidth.full;
+        SFButtonWidth.full;
     if (fullWidth) {
       return Row(
         children: [

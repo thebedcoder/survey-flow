@@ -17,17 +17,25 @@ NumberRequestStep _$NumberRequestStepFromJson(Map<String, dynamic> json) =>
       secondaryButton: json['secondaryButton'] == null
           ? null
           : StepButton.fromJson(
-              json['secondaryButton'] as Map<String, dynamic>),
+              json['secondaryButton'] as Map<String, dynamic>,
+            ),
       backgroundImage: json['backgroundImage'] == null
           ? null
           : StepImage.fromJson(json['backgroundImage'] as Map<String, dynamic>),
-      type: $enumDecodeNullable(_$RequestTypeEnumMap, json['type'],
-              unknownValue: RequestType.text) ??
+      type:
+          $enumDecodeNullable(
+            _$RequestTypeEnumMap,
+            json['type'],
+            unknownValue: RequestType.text,
+          ) ??
           RequestType.numberInt,
       hint: json['hint'] as String?,
-      buttonsAlignment: $enumDecodeNullable(
-              _$ButtonsAlignmentEnumMap, json['buttonsAlignment'],
-              unknownValue: ButtonsAlignment.vertical) ??
+      buttonsAlignment:
+          $enumDecodeNullable(
+            _$ButtonsAlignmentEnumMap,
+            json['buttonsAlignment'],
+            unknownValue: ButtonsAlignment.vertical,
+          ) ??
           ButtonsAlignment.vertical,
     );
 

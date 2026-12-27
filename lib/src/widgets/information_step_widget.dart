@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:survey_flow/survey_flow.dart';
 
 class InformationStepWidget extends StatelessWidget {
   const InformationStepWidget({
-    Key? key,
+    super.key,
     required this.step,
     required this.onPressed,
-  }) : super(key: key);
+  });
 
   final InformationStep step;
   final ButtonPressedCallback onPressed;
@@ -63,9 +63,7 @@ class InformationStepWidget extends StatelessWidget {
           if (step.image != null)
             Padding(
               padding: const EdgeInsets.only(top: 24.0),
-              child: StepImageWidget(
-                image: step.image!,
-              ),
+              child: StepImageWidget(image: step.image!),
             ),
           if (isModal) const SizedBox(height: 24.0) else const Spacer(),
           StepButtons(

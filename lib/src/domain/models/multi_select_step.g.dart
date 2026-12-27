@@ -15,9 +15,9 @@ MultiSelectStep _$MultiSelectStepFromJson(Map<String, dynamic> json) =>
           .toList(),
       description: json['description'] as String?,
       minimumAmountOfOptionsSelected:
-          json['minimumAmountOfOptionsSelected'] as int?,
+          (json['minimumAmountOfOptionsSelected'] as num?)?.toInt(),
       maximumAmountOfOptionsSelected:
-          json['maximumAmountOfOptionsSelected'] as int?,
+          (json['maximumAmountOfOptionsSelected'] as num?)?.toInt(),
       backgroundImage: json['backgroundImage'] == null
           ? null
           : StepImage.fromJson(json['backgroundImage'] as Map<String, dynamic>),

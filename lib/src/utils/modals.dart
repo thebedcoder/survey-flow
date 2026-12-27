@@ -1,8 +1,8 @@
 import 'dart:io';
 
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 Future<DateTime?> showPlatformDatePicker(
   BuildContext context, {
@@ -177,14 +177,9 @@ Future<DateTime?> _showCupertinoModalDialog(
     builder: (BuildContext context) => Container(
       height: MediaQuery.of(context).size.height / 3,
       padding: const EdgeInsets.only(top: 6.0),
-      margin: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-      ),
+      margin: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       color: CupertinoColors.systemBackground.resolveFrom(context),
-      child: SafeArea(
-        top: false,
-        child: child,
-      ),
+      child: SafeArea(top: false, child: child),
     ),
   );
 }

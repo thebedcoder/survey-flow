@@ -1,26 +1,28 @@
 import 'dart:io';
 
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:survey_flow/survey_flow.dart';
 
 class StepProgressIndicator extends StatelessWidget {
-  const StepProgressIndicator({Key? key}) : super(key: key);
+  const StepProgressIndicator({super.key});
 
   @override
   Widget build(BuildContext context) {
     final double progressSize =
         SurveyFlowTheme.of(context).theme.textStyles.primaryButton.fontSize ??
-            16.0;
+        16.0;
     if (kIsWeb) {
       return SizedBox(
         width: progressSize,
         height: progressSize,
         child: CircularProgressIndicator(
           strokeWidth: 2.0,
-          color:
-              SurveyFlowTheme.of(context).theme.colors.progressIndicatorColor,
+          color: SurveyFlowTheme.of(context)
+              .theme
+              .colors
+              .progressIndicatorColor,
         ),
       );
     }

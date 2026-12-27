@@ -4,30 +4,27 @@ part 'button_predicate.g.dart';
 
 @JsonSerializable()
 class ButtonPredicate {
-  const ButtonPredicate({
-    required this.type,
-    this.value,
-  });
+  const ButtonPredicate({required this.type, this.value});
 
   const ButtonPredicate.notEmpty()
-      : value = null,
-        type = ButtonPredicateType.notEmpty;
+    : value = null,
+      type = ButtonPredicateType.notEmpty;
 
   const ButtonPredicate.lengthMoreThan(int length)
-      : value = length,
-        type = ButtonPredicateType.lengthMoreThan;
+    : value = length,
+      type = ButtonPredicateType.lengthMoreThan;
 
   const ButtonPredicate.matches(String pattern)
-      : value = pattern,
-        type = ButtonPredicateType.matches;
+    : value = pattern,
+      type = ButtonPredicateType.matches;
 
   const ButtonPredicate.equals(this.value) : type = ButtonPredicateType.equals;
 
   const ButtonPredicate.lessThan(num this.value)
-      : type = ButtonPredicateType.lessThan;
+    : type = ButtonPredicateType.lessThan;
 
   const ButtonPredicate.moreThan(num this.value)
-      : type = ButtonPredicateType.moreThan;
+    : type = ButtonPredicateType.moreThan;
 
   final dynamic value;
   final ButtonPredicateType type;

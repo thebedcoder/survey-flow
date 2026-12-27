@@ -20,15 +20,22 @@ class SFButtonStyles {
             .textStyles
             .primaryButton
             .color
-            ?.withOpacity(0.5),
-        foregroundColor:
-            SurveyFlowTheme.of(context).theme.textStyles.primaryButton.color,
+            ?.withValues(alpha: 0.5),
+        foregroundColor: SurveyFlowTheme.of(context)
+            .theme
+            .textStyles
+            .primaryButton
+            .color,
         textStyle: SurveyFlowTheme.of(context).theme.textStyles.primaryButton,
         padding: EdgeInsets.symmetric(
-          vertical:
-              SurveyFlowTheme.of(context).theme.dimens.buttonVerticalPadding,
-          horizontal:
-              SurveyFlowTheme.of(context).theme.dimens.buttonHorizontalPadding,
+          vertical: SurveyFlowTheme.of(context)
+              .theme
+              .dimens
+              .buttonVerticalPadding,
+          horizontal: SurveyFlowTheme.of(context)
+              .theme
+              .dimens
+              .buttonHorizontalPadding,
         ),
         backgroundColor: SurveyFlowTheme.of(context).theme.colors.button,
         shape: RoundedRectangleBorder(
@@ -45,15 +52,22 @@ class SFButtonStyles {
             .textStyles
             .secondaryButton
             .color
-            ?.withOpacity(0.5),
-        foregroundColor:
-            SurveyFlowTheme.of(context).theme.textStyles.secondaryButton.color,
+            ?.withValues(alpha: 0.5),
+        foregroundColor: SurveyFlowTheme.of(context)
+            .theme
+            .textStyles
+            .secondaryButton
+            .color,
         textStyle: SurveyFlowTheme.of(context).theme.textStyles.secondaryButton,
         padding: EdgeInsets.symmetric(
-          vertical:
-              SurveyFlowTheme.of(context).theme.dimens.buttonVerticalPadding,
-          horizontal:
-              SurveyFlowTheme.of(context).theme.dimens.buttonHorizontalPadding,
+          vertical: SurveyFlowTheme.of(context)
+              .theme
+              .dimens
+              .buttonVerticalPadding,
+          horizontal: SurveyFlowTheme.of(context)
+              .theme
+              .dimens
+              .buttonHorizontalPadding,
         ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(
@@ -69,19 +83,26 @@ class SFButtonStyles {
             .textStyles
             .option
             .color
-            ?.withOpacity(0.5),
-        foregroundColor:
-            SurveyFlowTheme.of(context).theme.textStyles.option.color,
+            ?.withValues(alpha: 0.5),
+        foregroundColor: SurveyFlowTheme.of(context)
+            .theme
+            .textStyles
+            .option
+            .color,
         textStyle: SurveyFlowTheme.of(context).theme.textStyles.option,
         padding: EdgeInsets.symmetric(
-          vertical:
-              SurveyFlowTheme.of(context).theme.dimens.buttonVerticalPadding,
-          horizontal:
-              SurveyFlowTheme.of(context).theme.dimens.buttonHorizontalPadding,
+          vertical: SurveyFlowTheme.of(context)
+              .theme
+              .dimens
+              .buttonVerticalPadding,
+          horizontal: SurveyFlowTheme.of(context)
+              .theme
+              .dimens
+              .buttonHorizontalPadding,
         ),
         backgroundColor: SurveyFlowTheme.of(context).theme.colors.option,
-        disabledBackgroundColor:
-            SurveyFlowTheme.of(context).theme.colors.option?.withOpacity(0.5),
+        disabledBackgroundColor: SurveyFlowTheme.of(context).theme.colors.option
+            ?.withValues(alpha: 0.5),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(
             SurveyFlowTheme.of(context).theme.dimens.buttonBorderRadius,

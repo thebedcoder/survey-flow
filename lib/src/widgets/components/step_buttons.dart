@@ -1,15 +1,15 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:survey_flow/survey_flow.dart';
 
 class StepButtons extends StatelessWidget {
   const StepButtons({
-    Key? key,
+    super.key,
     required this.primaryButton,
     required this.onPressed,
     this.secondaryButton,
     this.stepValue,
     this.buttonsAlignment = ButtonsAlignment.vertical,
-  }) : super(key: key);
+  });
 
   final StepButton primaryButton;
   final StepButton? secondaryButton;
@@ -43,7 +43,7 @@ class StepButtons extends StatelessWidget {
   Widget _buttonVertical(BuildContext context, StepButton button) {
     final bool fullWidth =
         SurveyFlowTheme.of(context).theme.buttonStyles.buttonWidth ==
-            SFButtonWidth.full;
+        SFButtonWidth.full;
     if (fullWidth) {
       return Row(
         children: [
@@ -81,7 +81,7 @@ class StepButtons extends StatelessWidget {
   Widget _buttonHorizontal(BuildContext context, StepButton button) {
     final bool fullWidth =
         SurveyFlowTheme.of(context).theme.buttonStyles.buttonWidth ==
-            SFButtonWidth.full;
+        SFButtonWidth.full;
     if (fullWidth) {
       return Expanded(
         child: StepButtonWidget(

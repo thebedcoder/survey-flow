@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:survey_flow/survey_flow.dart';
 
 class StepButtonsList extends StatelessWidget {
   const StepButtonsList({
-    Key? key,
+    super.key,
     required this.buttons,
     required this.onPressed,
-  }) : super(key: key);
+  });
 
   final List<StepButton> buttons;
   final ButtonPressedCallback onPressed;
@@ -15,7 +15,7 @@ class StepButtonsList extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool fullWidth =
         SurveyFlowTheme.of(context).theme.buttonStyles.buttonWidth ==
-            SFButtonWidth.full;
+        SFButtonWidth.full;
 
     return ListView.separated(
       shrinkWrap: true,
@@ -24,10 +24,7 @@ class StepButtonsList extends StatelessWidget {
       itemCount: buttons.length,
       itemBuilder: (BuildContext context, int index) {
         return fullWidth
-            ? StepButtonWidget(
-                stepButton: buttons[index],
-                onPressed: onPressed,
-              )
+            ? StepButtonWidget(stepButton: buttons[index], onPressed: onPressed)
             : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
