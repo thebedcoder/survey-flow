@@ -29,11 +29,8 @@ class SurveyFlowThemeData {
 }
 
 class SurveyFlowTheme extends InheritedWidget {
-  const SurveyFlowTheme({
-    super.key,
-    required this.theme,
-    required Widget child,
-  }) : super(child: child);
+  const SurveyFlowTheme({super.key, required this.theme, required Widget child})
+    : super(child: child);
 
   static SurveyFlowTheme of(BuildContext context) {
     return context.dependOnInheritedWidgetOfExactType<SurveyFlowTheme>()!;

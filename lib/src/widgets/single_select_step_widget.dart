@@ -99,10 +99,7 @@ class _SingleSelectStepWidgetState extends State<SingleSelectStepWidget> {
 
             await widget.onSelected(
               option,
-              StepResult(
-                stepId: step.id ?? 'not defined',
-                value: option.value,
-              ),
+              StepResult(stepId: step.id ?? 'not defined', value: option.value),
             );
 
             setState(() {

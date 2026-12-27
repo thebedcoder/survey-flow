@@ -44,25 +44,30 @@ class _SurveyFlowState extends State<SurveyFlow> {
   Widget build(BuildContext context) {
     return SurveyFlowTheme(
       theme: widget.themeData,
-      child: Builder(builder: (context) {
-        return Scaffold(
-          backgroundColor: SurveyFlowTheme.of(context).theme.colors.background,
-          body: Stack(
-            children: [
-              if (widget.backgroundImage != null)
-                BackgroundStepImage(image: widget.backgroundImage!),
-              PageView.builder(
-                controller: _controller,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: steps.length,
-                itemBuilder: (BuildContext context, int index) {
-                  return _mapStep(context, steps[index]);
-                },
-              ),
-            ],
-          ),
-        );
-      }),
+      child: Builder(
+        builder: (context) {
+          return Scaffold(
+            backgroundColor: SurveyFlowTheme.of(context)
+                .theme
+                .colors
+                .background,
+            body: Stack(
+              children: [
+                if (widget.backgroundImage != null)
+                  BackgroundStepImage(image: widget.backgroundImage!),
+                PageView.builder(
+                  controller: _controller,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: steps.length,
+                  itemBuilder: (BuildContext context, int index) {
+                    return _mapStep(context, steps[index]);
+                  },
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 
@@ -102,10 +107,7 @@ class _SurveyFlowState extends State<SurveyFlow> {
           onPressed: _handleOnPressed,
         );
       default:
-        return UnknownStepWidget(
-          step: step,
-          onPressed: _handleOnPressed,
-        );
+        return UnknownStepWidget(step: step, onPressed: _handleOnPressed);
     }
   }
 
@@ -135,11 +137,13 @@ class _SurveyFlowState extends State<SurveyFlow> {
       }
     }
     if (button.navigationConditions?.isNotEmpty == true) {
-      final String? nextStepId =
-          button.navigationConditions!.evaluate(result?.value);
+      final String? nextStepId = button.navigationConditions!.evaluate(
+        result?.value,
+      );
       if (nextStepId?.isNotEmpty == true) {
-        final int nextStepIndex =
-            steps.indexWhere((SurveyStep step) => step.id == nextStepId);
+        final int nextStepIndex = steps.indexWhere(
+          (SurveyStep step) => step.id == nextStepId,
+        );
         if (nextStepIndex > -1) {
           _controller.jumpToPage(nextStepIndex - 1);
           _controller.animateToPage(

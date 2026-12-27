@@ -4,19 +4,13 @@ import 'package:lottie/lottie.dart';
 import 'package:survey_flow/survey_flow.dart';
 
 class StepImageWidget extends StatelessWidget {
-  const StepImageWidget({
-    Key? key,
-    required this.image,
-  }) : super(key: key);
+  const StepImageWidget({Key? key, required this.image}) : super(key: key);
 
   final StepImage image;
 
   @override
   Widget build(BuildContext context) {
-    return Opacity(
-      opacity: image.opacity,
-      child: _getImage(context),
-    );
+    return Opacity(opacity: image.opacity, child: _getImage(context));
   }
 
   Widget _getImage(BuildContext context) {

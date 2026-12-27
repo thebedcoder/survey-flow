@@ -45,13 +45,9 @@ class StepButton {
   final String? id;
   final String text;
   final String action;
-  @JsonKey(
-    unknownEnumValue: StepButtonStyle.elevated,
-  )
+  @JsonKey(unknownEnumValue: StepButtonStyle.elevated)
   final StepButtonStyle style;
-  @JsonKey(
-    unknownEnumValue: StepButtonType.primary,
-  )
+  @JsonKey(unknownEnumValue: StepButtonType.primary)
   final StepButtonType type;
 
   /// if request screen value matches pattern, primary button would be enabled

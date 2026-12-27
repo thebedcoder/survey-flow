@@ -82,8 +82,8 @@ class _DataRequestStepWidgetState extends State<DataRequestStepWidget> {
             child: GestureDetector(
               onTap: !isLoading
                   ? () {
-                _showDatePicker(context);
-              }
+                      _showDatePicker(context);
+                    }
                   : null,
               child: AbsorbPointer(
                 absorbing: isDatePicker,
@@ -93,8 +93,10 @@ class _DataRequestStepWidgetState extends State<DataRequestStepWidget> {
                   decoration: _decoration(context),
                   controller: _controller,
                   keyboardType: textInputType,
-                  textAlign:
-                  SurveyFlowTheme.of(context).theme.inputStyles.textAlign,
+                  textAlign: SurveyFlowTheme.of(context)
+                      .theme
+                      .inputStyles
+                      .textAlign,
                   onTapOutside: (_) {
                     FocusScope.of(context).unfocus();
                   },
@@ -122,10 +124,10 @@ class _DataRequestStepWidgetState extends State<DataRequestStepWidget> {
   InputDecoration _decoration(BuildContext context) {
     if (SurveyFlowTheme.of(context).theme.inputStyles.decorationBuilder !=
         null) {
-      return SurveyFlowTheme.of(context).theme.inputStyles.decorationBuilder!(
-        context,
-        step,
-      );
+      return SurveyFlowTheme.of(context)
+          .theme
+          .inputStyles
+          .decorationBuilder!(context, step);
     }
     return SurveyFlowTheme.of(context).theme.inputStyles.decoration ??
         SFInputStyles.getDefaultInputDecoration(context, step);
@@ -143,10 +145,7 @@ class _DataRequestStepWidgetState extends State<DataRequestStepWidget> {
 
     await widget.onPressed(
       button,
-      StepResult(
-        stepId: step.id ?? 'not defined',
-        value: resultValue,
-      ),
+      StepResult(stepId: step.id ?? 'not defined', value: resultValue),
     );
 
     setState(() {
@@ -261,9 +260,7 @@ class _DataRequestStepWidgetState extends State<DataRequestStepWidget> {
       case RequestType.numberInt:
         return TextInputType.number;
       case RequestType.numberDouble:
-        return const TextInputType.numberWithOptions(
-          decimal: true,
-        );
+        return const TextInputType.numberWithOptions(decimal: true);
       case RequestType.email:
         return TextInputType.emailAddress;
       case RequestType.name:

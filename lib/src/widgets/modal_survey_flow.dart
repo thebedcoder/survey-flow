@@ -70,8 +70,9 @@ class _ModalSurveyFlowState extends State<_ModalSurveyFlow> {
   void didChangeDependencies() {
     super.didChangeDependencies();
 
-    SchedulerBinding.instance
-        .addPostFrameCallback((_) => _show(context, steps.first));
+    SchedulerBinding.instance.addPostFrameCallback(
+      (_) => _show(context, steps.first),
+    );
   }
 
   Future<void> _show(BuildContext context, SurveyStep step) async {
@@ -86,19 +87,20 @@ class _ModalSurveyFlowState extends State<_ModalSurveyFlow> {
       builder: (BuildContext context) {
         return SurveyFlowTheme(
           theme: widget.themeData,
-          child: Builder(builder: (context) {
-            return Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(SurveyFlowTheme.of(context)
-                      .theme
-                      .modalStyle
-                      .borderRadius),
+          child: Builder(
+            builder: (context) {
+              return Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(
+                      SurveyFlowTheme.of(context).theme.modalStyle.borderRadius,
+                    ),
+                  ),
                 ),
-              ),
-              child: _mapStep(context, step),
-            );
-          }),
+                child: _mapStep(context, step),
+              );
+            },
+          ),
         );
       },
     );
@@ -109,9 +111,7 @@ class _ModalSurveyFlowState extends State<_ModalSurveyFlow> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: Colors.transparent,
-    );
+    return Container(color: Colors.transparent);
   }
 
   Widget _mapStep(BuildContext context, SurveyStep step) {
@@ -150,10 +150,7 @@ class _ModalSurveyFlowState extends State<_ModalSurveyFlow> {
           onPressed: _handleOnPressed,
         );
       default:
-        return UnknownStepWidget(
-          step: step,
-          onPressed: _handleOnPressed,
-        );
+        return UnknownStepWidget(step: step, onPressed: _handleOnPressed);
     }
   }
 
@@ -182,11 +179,13 @@ class _ModalSurveyFlowState extends State<_ModalSurveyFlow> {
       }
     }
     if (button.navigationConditions?.isNotEmpty == true) {
-      final String? nextStepId =
-          button.navigationConditions!.evaluate(result?.value);
+      final String? nextStepId = button.navigationConditions!.evaluate(
+        result?.value,
+      );
       if (nextStepId?.isNotEmpty == true) {
-        final int nextStepIndex =
-            steps.indexWhere((SurveyStep step) => step.id == nextStepId);
+        final int nextStepIndex = steps.indexWhere(
+          (SurveyStep step) => step.id == nextStepId,
+        );
         if (nextStepIndex > -1) {
           _currentStep = nextStepIndex;
           _openNextStep();

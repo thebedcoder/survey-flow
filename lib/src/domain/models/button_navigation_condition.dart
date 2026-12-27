@@ -11,29 +11,29 @@ class ButtonNavigationCondition {
   });
 
   const ButtonNavigationCondition.nextStep(this.nextStepId)
-      : value = null,
-        type = ButtonNavigationConditionType.nextStep;
+    : value = null,
+      type = ButtonNavigationConditionType.nextStep;
 
   const ButtonNavigationCondition.notEmpty(this.nextStepId)
-      : value = null,
-        type = ButtonNavigationConditionType.notEmpty;
+    : value = null,
+      type = ButtonNavigationConditionType.notEmpty;
 
   const ButtonNavigationCondition.lengthMoreThan(this.nextStepId, int length)
-      : value = length,
-        type = ButtonNavigationConditionType.lengthMoreThan;
+    : value = length,
+      type = ButtonNavigationConditionType.lengthMoreThan;
 
   const ButtonNavigationCondition.matches(this.nextStepId, String pattern)
-      : value = pattern,
-        type = ButtonNavigationConditionType.matches;
+    : value = pattern,
+      type = ButtonNavigationConditionType.matches;
 
   const ButtonNavigationCondition.equals(this.nextStepId, this.value)
-      : type = ButtonNavigationConditionType.equals;
+    : type = ButtonNavigationConditionType.equals;
 
   const ButtonNavigationCondition.lessThan(this.nextStepId, num this.value)
-      : type = ButtonNavigationConditionType.lessThan;
+    : type = ButtonNavigationConditionType.lessThan;
 
   const ButtonNavigationCondition.moreThan(this.nextStepId, num this.value)
-      : type = ButtonNavigationConditionType.moreThan;
+    : type = ButtonNavigationConditionType.moreThan;
 
   final dynamic value;
   final ButtonNavigationConditionType type;

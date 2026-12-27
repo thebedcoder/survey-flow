@@ -12,15 +12,17 @@ class StepProgressIndicator extends StatelessWidget {
   Widget build(BuildContext context) {
     final double progressSize =
         SurveyFlowTheme.of(context).theme.textStyles.primaryButton.fontSize ??
-            16.0;
+        16.0;
     if (kIsWeb) {
       return SizedBox(
         width: progressSize,
         height: progressSize,
         child: CircularProgressIndicator(
           strokeWidth: 2.0,
-          color:
-              SurveyFlowTheme.of(context).theme.colors.progressIndicatorColor,
+          color: SurveyFlowTheme.of(context)
+              .theme
+              .colors
+              .progressIndicatorColor,
         ),
       );
     }

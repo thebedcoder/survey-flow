@@ -43,7 +43,7 @@ class StepButtons extends StatelessWidget {
   Widget _buttonVertical(BuildContext context, StepButton button) {
     final bool fullWidth =
         SurveyFlowTheme.of(context).theme.buttonStyles.buttonWidth ==
-            SFButtonWidth.full;
+        SFButtonWidth.full;
     if (fullWidth) {
       return Row(
         children: [
@@ -81,7 +81,7 @@ class StepButtons extends StatelessWidget {
   Widget _buttonHorizontal(BuildContext context, StepButton button) {
     final bool fullWidth =
         SurveyFlowTheme.of(context).theme.buttonStyles.buttonWidth ==
-            SFButtonWidth.full;
+        SFButtonWidth.full;
     if (fullWidth) {
       return Expanded(
         child: StepButtonWidget(

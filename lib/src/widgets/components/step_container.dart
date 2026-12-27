@@ -2,11 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:survey_flow/survey_flow.dart';
 
 class StepContainer extends StatelessWidget {
-  const StepContainer({
-    Key? key,
-    required this.step,
-    required this.child,
-  }) : super(key: key);
+  const StepContainer({Key? key, required this.step, required this.child})
+    : super(key: key);
 
   final SurveyStep step;
   final Widget child;
@@ -30,10 +27,14 @@ class StepContainer extends StatelessWidget {
         child: Center(
           child: Padding(
             padding: EdgeInsets.symmetric(
-              vertical:
-                  SurveyFlowTheme.of(context).theme.dimens.verticalPadding,
-              horizontal:
-                  SurveyFlowTheme.of(context).theme.dimens.horizontalPadding,
+              vertical: SurveyFlowTheme.of(context)
+                  .theme
+                  .dimens
+                  .verticalPadding,
+              horizontal: SurveyFlowTheme.of(context)
+                  .theme
+                  .dimens
+                  .horizontalPadding,
             ),
             child: child,
           ),
@@ -47,8 +48,10 @@ class StepContainer extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.symmetric(
           vertical: SurveyFlowTheme.of(context).theme.dimens.verticalPadding,
-          horizontal:
-              SurveyFlowTheme.of(context).theme.dimens.horizontalPadding,
+          horizontal: SurveyFlowTheme.of(context)
+              .theme
+              .dimens
+              .horizontalPadding,
         ),
         child: child,
       ),

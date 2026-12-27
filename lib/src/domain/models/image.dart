@@ -14,7 +14,8 @@ class StepImage {
     this.opacity = 1.0,
   });
 
-  const StepImage.svg(this.path, {
+  const StepImage.svg(
+    this.path, {
     required this.source,
     this.width,
     this.height,
@@ -22,7 +23,8 @@ class StepImage {
     this.opacity = 1.0,
   }) : type = StepImageType.svg;
 
-  const StepImage.image(this.path, {
+  const StepImage.image(
+    this.path, {
     required this.source,
     this.width,
     this.height,
@@ -63,16 +65,9 @@ class StepImage {
       _$StepImageFromJson(json);
 }
 
-enum StepImageSource {
-  local,
-  network,
-}
+enum StepImageSource { local, network }
 
-enum StepImageType {
-  image,
-  svg,
-  lottie,
-}
+enum StepImageType { image, svg, lottie }
 
 @JsonSerializable()
 class ImagePosition {
@@ -84,12 +79,8 @@ class ImagePosition {
     this.fill = false,
   });
 
-  const ImagePosition.fill({
-    this.left,
-    this.top,
-    this.right,
-    this.bottom,
-  }) : fill = true;
+  const ImagePosition.fill({this.left, this.top, this.right, this.bottom})
+    : fill = true;
 
   final double? left;
   final double? top;

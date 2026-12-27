@@ -19,8 +19,8 @@ class SelectionOptionWidget extends StatelessWidget {
     this.selected = false,
     this.loading = false,
     this.enabled = true,
-  })  : multi = true,
-        super(key: key);
+  }) : multi = true,
+       super(key: key);
 
   final SelectOption option;
   final Function(SelectOption option) onSelected;
@@ -32,18 +32,21 @@ class SelectionOptionWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return OutlinedButton(
-      style: SurveyFlowTheme.of(context).theme.buttonStyles.selectOption ??
+      style:
+          SurveyFlowTheme.of(context).theme.buttonStyles.selectOption ??
           SFButtonStyles.getSelectOptionDefault(context).copyWith(
-            backgroundColor:
-                MaterialStateProperty.all(_getBackgroundColor(context)),
+            backgroundColor: MaterialStateProperty.all(
+              _getBackgroundColor(context),
+            ),
           ),
       onPressed: (!enabled && !selected) || loading
           ? null
           : () {
               onSelected(option);
             },
-      child:
-          loading && selected && !multi ? _loading(context) : _title(context),
+      child: loading && selected && !multi
+          ? _loading(context)
+          : _title(context),
     );
   }
 
@@ -51,9 +54,7 @@ class SelectionOptionWidget extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Expanded(
-          child: _title(context),
-        ),
+        Expanded(child: _title(context)),
         const SizedBox(width: 12.0),
         const StepProgressIndicator(),
       ],
@@ -99,13 +100,9 @@ class SelectionOptionWidget extends StatelessWidget {
   TextStyle _getTitleStyle(BuildContext context) {
     if (!enabled && !selected) {
       return SurveyFlowTheme.of(context).theme.textStyles.option.copyWith(
-            color: SurveyFlowTheme.of(context)
-                .theme
-                .textStyles
-                .option
-                .color
-                ?.withOpacity(0.5),
-          );
+        color: SurveyFlowTheme.of(context).theme.textStyles.option.color
+            ?.withOpacity(0.5),
+      );
     } else if (selected) {
       return SurveyFlowTheme.of(context).theme.textStyles.optionSelected;
     }
@@ -114,10 +111,7 @@ class SelectionOptionWidget extends StatelessWidget {
 
   TextStyle _getDescriptionStyle(BuildContext context) {
     if (!enabled && !selected) {
-      return SurveyFlowTheme.of(context)
-          .theme
-          .textStyles
-          .optionDescription
+      return SurveyFlowTheme.of(context).theme.textStyles.optionDescription
           .copyWith(
             color: SurveyFlowTheme.of(context)
                 .theme

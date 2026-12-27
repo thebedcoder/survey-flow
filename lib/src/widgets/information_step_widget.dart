@@ -63,9 +63,7 @@ class InformationStepWidget extends StatelessWidget {
           if (step.image != null)
             Padding(
               padding: const EdgeInsets.only(top: 24.0),
-              child: StepImageWidget(
-                image: step.image!,
-              ),
+              child: StepImageWidget(image: step.image!),
             ),
           if (isModal) const SizedBox(height: 24.0) else const Spacer(),
           StepButtons(

@@ -31,9 +31,7 @@ class InformationStep implements SurveyStep {
   final StepImage? image;
   final StepButton primaryButton;
   final StepButton? secondaryButton;
-  @JsonKey(
-    unknownEnumValue: ButtonsAlignment.vertical,
-  )
+  @JsonKey(unknownEnumValue: ButtonsAlignment.vertical)
   final ButtonsAlignment buttonsAlignment;
 
   Map<String, dynamic> toJson() => _$InformationStepToJson(this);

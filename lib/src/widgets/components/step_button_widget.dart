@@ -107,10 +107,6 @@ class _StepButtonWidgetState extends State<StepButtonWidget> {
   }
 
   Widget _title(BuildContext context) {
-    return Text(
-      stepButton.text,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-    );
+    return Text(stepButton.text, maxLines: 1, overflow: TextOverflow.ellipsis);
   }
 }
