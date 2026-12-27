@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:survey_flow/src/widgets/components/step_layout.dart';
 import 'package:survey_flow/survey_flow.dart';
 
 const String _dateFormat = 'd MMMM yyyy';
@@ -30,84 +31,41 @@ class _DataRequestStepWidgetState extends State<DataRequestStepWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final bool isModal = SurveyFlowTheme.of(context).theme.isModal;
-    return StepContainer(
+    return StepLayout(
       step: step,
-      child: Column(
-        mainAxisSize: isModal ? MainAxisSize.min : MainAxisSize.max,
+      content: Padding(
+        padding: const EdgeInsets.only(top: 24.0),
+        child: GestureDetector(
+          onTap: !isLoading
+              ? () {
+                  _showDatePicker(context);
+                }
+              : null,
+          child: AbsorbPointer(
+            absorbing: isDatePicker,
+            child: TextField(
+              style: SurveyFlowTheme.of(context).theme.textStyles.textField,
+              enabled: !isLoading,
+              decoration: _decoration(context),
+              controller: _controller,
+              keyboardType: textInputType,
+              textAlign: SurveyFlowTheme.of(context)
+                  .theme
+                  .inputStyles
+                  .textAlign,
+              onTapOutside: (_) {
+                FocusScope.of(context).unfocus();
+              },
+              onChanged: (_) {
+                setState(() {});
+              },
+            ),
+          ),
+        ),
+      ),
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          if (!isModal) const Spacer(),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  step.title,
-                  textAlign: SurveyFlowTheme.of(context)
-                      .theme
-                      .textStyles
-                      .titleTextAlign,
-                  style: SurveyFlowTheme.of(context).theme.textStyles.title,
-                ),
-              ),
-            ],
-          ),
-          if (step.description?.isNotEmpty == true)
-            Row(
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(
-                      top: SurveyFlowTheme.of(context)
-                          .theme
-                          .dimens
-                          .descriptionToTitleMargin,
-                    ),
-                    child: Text(
-                      step.description!,
-                      textAlign: SurveyFlowTheme.of(context)
-                          .theme
-                          .textStyles
-                          .descriptionTextAlign,
-                      style: SurveyFlowTheme.of(context)
-                          .theme
-                          .textStyles
-                          .description,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          Padding(
-            padding: const EdgeInsets.only(top: 24.0),
-            child: GestureDetector(
-              onTap: !isLoading
-                  ? () {
-                      _showDatePicker(context);
-                    }
-                  : null,
-              child: AbsorbPointer(
-                absorbing: isDatePicker,
-                child: TextField(
-                  style: SurveyFlowTheme.of(context).theme.textStyles.textField,
-                  enabled: !isLoading,
-                  decoration: _decoration(context),
-                  controller: _controller,
-                  keyboardType: textInputType,
-                  textAlign: SurveyFlowTheme.of(context)
-                      .theme
-                      .inputStyles
-                      .textAlign,
-                  onTapOutside: (_) {
-                    FocusScope.of(context).unfocus();
-                  },
-                  onChanged: (_) {
-                    setState(() {});
-                  },
-                ),
-              ),
-            ),
-          ),
-          if (isModal) const SizedBox(height: 24.0) else const Spacer(),
           StepButtons(
             stepValue: _controller.text,
             primaryButton: step.primaryButton,
@@ -119,6 +77,12 @@ class _DataRequestStepWidgetState extends State<DataRequestStepWidget> {
         ],
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   InputDecoration _decoration(BuildContext context) {
@@ -148,6 +112,9 @@ class _DataRequestStepWidgetState extends State<DataRequestStepWidget> {
       StepResult(stepId: step.id ?? 'not defined', value: resultValue),
     );
 
+    if (!mounted) {
+      return;
+    }
     setState(() {
       isLoading = false;
     });
@@ -203,7 +170,7 @@ class _DataRequestStepWidgetState extends State<DataRequestStepWidget> {
         },
       );
     }
-    if (selected != null) {
+    if (selected != null && mounted) {
       setState(() {
         _selectedDate = selected;
         _controller.text = dateFormat.format(selected!);

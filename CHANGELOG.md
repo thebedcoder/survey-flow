@@ -8,6 +8,10 @@
 * Works with `intl` 0.20, `lottie` 3 and `flutter_svg` 2.6
 * `json_serializable` is no longer a dependency of your app. If you use it for your own steps, add it to
   the `dev_dependencies` of your app
+* Runs on web
+* Long steps scroll, and their buttons stay visible
+* Fixed "setState() called after dispose()" when the app closes a survey inside a callback. `onSubmit`
+  and `onFinish` are not called after the survey is closed
 
 ## 1.0.3
 

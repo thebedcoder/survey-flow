@@ -41,6 +41,12 @@ class _SurveyFlowState extends State<SurveyFlow> {
   }
 
   @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return SurveyFlowTheme(
       theme: widget.themeData,
@@ -116,6 +122,9 @@ class _SurveyFlowState extends State<SurveyFlow> {
     // handle custom actions
     if (widget.actionHandler?.containsKey(action) == true) {
       action = await widget.actionHandler![action]!(result);
+      if (!mounted) {
+        return;
+      }
     }
     if (result != null && action != StepActions.skip) {
       results.add(result);
@@ -126,6 +135,9 @@ class _SurveyFlowState extends State<SurveyFlow> {
       // last page, so we need to submit
       if (widget.onSubmit != null) {
         final List<SurveyStep> newSteps = await widget.onSubmit!(results);
+        if (!mounted) {
+          return;
+        }
         shouldFinish = newSteps.isEmpty;
         setState(() {
           steps.addAll(newSteps);
