@@ -90,6 +90,9 @@ class _StepButtonWidgetState extends State<StepButtonWidget> {
 
     await widget.onPressed(stepButton);
 
+    if (!mounted) {
+      return;
+    }
     setState(() {
       isLoading = false;
     });

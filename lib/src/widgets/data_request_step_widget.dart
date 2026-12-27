@@ -1,11 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:survey_flow/src/utils/date_pattern.dart';
+import 'package:survey_flow/src/widgets/components/step_layout.dart';
 import 'package:survey_flow/survey_flow.dart';
 
-const String _dateFormat = 'd MMMM yyyy';
-const String _timeFormat = 'HH:mm';
-const String _dateTimeFormat = 'd MMMM yyyy HH:mm';
-
+/// Shows a [SurveyRequestStep].
 class DataRequestStepWidget extends StatefulWidget {
   const DataRequestStepWidget({
     super.key,
@@ -13,7 +12,10 @@ class DataRequestStepWidget extends StatefulWidget {
     required this.onPressed,
   });
 
+  /// The step to show.
   final SurveyRequestStep step;
+
+  /// Called when the user presses a button.
   final ButtonPressedCallback onPressed;
 
   @override
@@ -30,95 +32,52 @@ class _DataRequestStepWidgetState extends State<DataRequestStepWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final bool isModal = SurveyFlowTheme.of(context).theme.isModal;
-    return StepContainer(
+    return StepLayout(
       step: step,
-      child: Column(
-        mainAxisSize: isModal ? MainAxisSize.min : MainAxisSize.max,
-        children: [
-          if (!isModal) const Spacer(),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  step.title,
-                  textAlign: SurveyFlowTheme.of(context)
-                      .theme
-                      .textStyles
-                      .titleTextAlign,
-                  style: SurveyFlowTheme.of(context).theme.textStyles.title,
-                ),
-              ),
-            ],
-          ),
-          if (step.description?.isNotEmpty == true)
-            Row(
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(
-                      top: SurveyFlowTheme.of(context)
-                          .theme
-                          .dimens
-                          .descriptionToTitleMargin,
-                    ),
-                    child: Text(
-                      step.description!,
-                      textAlign: SurveyFlowTheme.of(context)
-                          .theme
-                          .textStyles
-                          .descriptionTextAlign,
-                      style: SurveyFlowTheme.of(context)
-                          .theme
-                          .textStyles
-                          .description,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          Padding(
-            padding: const EdgeInsets.only(top: 24.0),
-            child: GestureDetector(
-              onTap: !isLoading
-                  ? () {
-                      _showDatePicker(context);
-                    }
-                  : null,
-              child: AbsorbPointer(
-                absorbing: isDatePicker,
-                child: TextField(
-                  style: SurveyFlowTheme.of(context).theme.textStyles.textField,
-                  enabled: !isLoading,
-                  decoration: _decoration(context),
-                  controller: _controller,
-                  keyboardType: textInputType,
-                  textAlign: SurveyFlowTheme.of(context)
-                      .theme
-                      .inputStyles
-                      .textAlign,
-                  onTapOutside: (_) {
-                    FocusScope.of(context).unfocus();
-                  },
-                  onChanged: (_) {
-                    setState(() {});
-                  },
-                ),
-              ),
+      content: Padding(
+        padding: const EdgeInsets.only(top: 24.0),
+        child: GestureDetector(
+          onTap: !isLoading
+              ? () {
+                  _showDatePicker(context);
+                }
+              : null,
+          child: AbsorbPointer(
+            absorbing: isDatePicker,
+            child: TextField(
+              style: SurveyFlowTheme.of(context).theme.textStyles.textField,
+              enabled: !isLoading,
+              decoration: _decoration(context),
+              controller: _controller,
+              keyboardType: textInputType,
+              textAlign: SurveyFlowTheme.of(context)
+                  .theme
+                  .inputStyles
+                  .textAlign,
+              onTapOutside: (_) {
+                FocusScope.of(context).unfocus();
+              },
+              onChanged: (_) {
+                setState(() {});
+              },
             ),
           ),
-          if (isModal) const SizedBox(height: 24.0) else const Spacer(),
-          StepButtons(
-            stepValue: _controller.text,
-            primaryButton: step.primaryButton,
-            secondaryButton: step.secondaryButton,
-            buttonsAlignment: step.buttonsAlignment,
-            onPressed: _onPressed,
-          ),
-          SizedBox(height: MediaQuery.of(context).viewInsets.bottom),
-        ],
+        ),
+      ),
+      footer: StepButtons(
+        stepValue: _controller.text,
+        primaryButton: step.primaryButton,
+        secondaryButton: step.secondaryButton,
+        buttonsAlignment: step.buttonsAlignment,
+        onPressed: _onPressed,
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   InputDecoration _decoration(BuildContext context) {
@@ -148,90 +107,61 @@ class _DataRequestStepWidgetState extends State<DataRequestStepWidget> {
       StepResult(stepId: step.id ?? 'not defined', value: resultValue),
     );
 
+    if (!mounted) {
+      return;
+    }
     setState(() {
       isLoading = false;
     });
   }
 
-  Future<void> _showDatePicker(BuildContext context) async {
-    final DateFormat dateFormat = DateFormat(dateFormatPattern);
-    DateTime? selected;
-
-    final DateTime initialDate = _selectedDate ?? DateTime.now();
+  void _select(DateTime date) {
+    // the survey can close while the picker is open
+    if (!mounted) {
+      return;
+    }
     setState(() {
-      _selectedDate = initialDate;
-      _controller.text = dateFormat.format(initialDate);
+      _selectedDate = date;
+      _controller.text = DateFormat(datePatternOf(step)).format(date);
     });
+  }
 
+  Future<void> _showDatePicker(BuildContext context) async {
+    final DateTime initialDate = _selectedDate ?? DateTime.now();
+    _select(initialDate);
+
+    DateTime? selected;
     if (step.type == RequestType.date) {
       selected = await showPlatformDatePicker(
         context,
         initialDate: initialDate,
-        onDateTimeChanged: (DateTime selectedDate) {
-          setState(() {
-            _selectedDate = DateUtils.dateOnly(selectedDate);
-            _controller.text = dateFormat.format(selectedDate);
-          });
-        },
+        onDateTimeChanged: (date) => _select(DateUtils.dateOnly(date)),
       );
       if (selected != null) {
         selected = DateUtils.dateOnly(selected);
       }
     } else if (step.type == RequestType.time) {
-      final TimeOfDay? timeOfDay = await showPlatformTimePicker(
+      final TimeOfDay? time = await showPlatformTimePicker(
         context,
         initialDate: initialDate,
-        onDateTimeChanged: (DateTime selectedDate) {
-          setState(() {
-            _selectedDate = selectedDate;
-            _controller.text = dateFormat.format(selectedDate);
-          });
-        },
+        onDateTimeChanged: _select,
       );
-      if (timeOfDay != null) {
-        selected = DateTime(0, 0, 0, timeOfDay.hour, timeOfDay.minute);
+      if (time != null) {
+        selected = DateTime(0, 0, 0, time.hour, time.minute);
       }
     } else if (step.type == RequestType.dateAndTime) {
       selected = await showPlatformDateAndTimePicker(
         context,
         initialDate: initialDate,
-        onDateTimeChanged: (DateTime selectedDate) {
-          setState(() {
-            _selectedDate = selectedDate;
-            _controller.text = dateFormat.format(selectedDate);
-          });
-        },
+        onDateTimeChanged: _select,
       );
     }
     if (selected != null) {
-      setState(() {
-        _selectedDate = selected;
-        _controller.text = dateFormat.format(selected!);
-      });
+      _select(selected);
     }
   }
 
-  String get dateFormatPattern {
-    final DateRequestStep dateRequestStep = step as DateRequestStep;
-    if (dateRequestStep.dateFormat?.isNotEmpty == true) {
-      return dateRequestStep.dateFormat!;
-    }
-    switch (step.type) {
-      case RequestType.date:
-        return _dateFormat;
-      case RequestType.time:
-        return _timeFormat;
-      case RequestType.dateAndTime:
-        return _dateTimeFormat;
-      default:
-        throw UnsupportedError('Wrong step type for date picker');
-    }
-  }
-
-  bool get isDatePicker =>
-      step.type == RequestType.date ||
-      step.type == RequestType.time ||
-      step.type == RequestType.dateAndTime;
+  bool get isDatePicker => datePatternOf(step) != null;
 
   dynamic get resultValue {
     switch (step.type) {

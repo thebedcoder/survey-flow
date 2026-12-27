@@ -32,12 +32,29 @@ class _SurveyFlowState extends State<SurveyFlow> {
   final PageController _controller = PageController();
   List<SurveyStep> steps = [];
   List<StepResult> results = [];
+  ModalRoute<Object?>? _route;
+
+  // a route that is popped stays mounted until its transition ends
+  bool get _isClosed => !mounted || _route?.isActive == false;
 
   @override
   void initState() {
     super.initState();
 
     steps.addAll(widget.initialSteps);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    _route = ModalRoute.of(context);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   @override
@@ -117,6 +134,9 @@ class _SurveyFlowState extends State<SurveyFlow> {
     if (widget.actionHandler?.containsKey(action) == true) {
       action = await widget.actionHandler![action]!(result);
     }
+    if (_isClosed) {
+      return;
+    }
     if (result != null && action != StepActions.skip) {
       results.add(result);
     }
@@ -126,6 +146,9 @@ class _SurveyFlowState extends State<SurveyFlow> {
       // last page, so we need to submit
       if (widget.onSubmit != null) {
         final List<SurveyStep> newSteps = await widget.onSubmit!(results);
+        if (_isClosed) {
+          return;
+        }
         shouldFinish = newSteps.isEmpty;
         setState(() {
           steps.addAll(newSteps);

@@ -18,6 +18,7 @@ Future<SurveyLog> pumpSurvey(
   List<SurveyStep> nextSteps = const [],
   Map<String, CustomActionCallback>? actionHandler,
   CustomWidgetBuilder? widgetHandler,
+  SurveyFlowThemeData themeData = const SurveyFlowThemeData(),
 }) async {
   final log = SurveyLog();
   final queue = [nextSteps];
@@ -27,6 +28,7 @@ Future<SurveyLog> pumpSurvey(
         initialSteps: steps,
         actionHandler: actionHandler,
         widgetHandler: widgetHandler,
+        themeData: themeData,
         onSubmit: (results) async {
           log.submits.add(List.of(results));
           return queue.isEmpty ? const [] : queue.removeLast();
@@ -69,6 +71,16 @@ Future<SurveyLog> pumpModalSurvey(
   await tester.tap(find.text('Open'));
   await tester.pumpAndSettle();
   return log;
+}
+
+/// Shows the survey on a screen of [size] until the end of the test.
+void setScreen(WidgetTester tester, Size size, {double textScale = 1}) {
+  tester.view
+    ..physicalSize = size
+    ..devicePixelRatio = 1;
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 }
 
 /// Taps [text] and waits for the survey to settle.
