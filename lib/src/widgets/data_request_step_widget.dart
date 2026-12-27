@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:survey_flow/src/utils/date_pattern.dart';
+import 'package:survey_flow/src/utils/fill_results.dart';
 import 'package:survey_flow/src/widgets/components/step_layout.dart';
 import 'package:survey_flow/survey_flow.dart';
 
@@ -36,30 +37,35 @@ class _DataRequestStepWidgetState extends State<DataRequestStepWidget> {
       step: step,
       content: Padding(
         padding: const EdgeInsets.only(top: 24.0),
-        child: GestureDetector(
-          onTap: !isLoading
-              ? () {
-                  _showDatePicker(context);
-                }
-              : null,
-          child: AbsorbPointer(
-            absorbing: isDatePicker,
-            child: TextField(
-              style: SurveyFlowTheme.of(context).theme.textStyles.textField,
-              enabled: !isLoading,
-              decoration: _decoration(context),
-              controller: _controller,
-              keyboardType: textInputType,
-              textAlign: SurveyFlowTheme.of(context)
-                  .theme
-                  .inputStyles
-                  .textAlign,
-              onTapOutside: (_) {
-                FocusScope.of(context).unfocus();
-              },
-              onChanged: (_) {
-                setState(() {});
-              },
+        child: MergeSemantics(
+          child: Semantics(
+            label: fillResults(context, step.title),
+            child: GestureDetector(
+              onTap: isDatePicker && !isLoading
+                  ? () {
+                      _showDatePicker(context);
+                    }
+                  : null,
+              child: AbsorbPointer(
+                absorbing: isDatePicker,
+                child: TextField(
+                  style: SurveyFlowTheme.of(context).theme.textStyles.textField,
+                  enabled: !isLoading,
+                  decoration: _decoration(context),
+                  controller: _controller,
+                  keyboardType: textInputType,
+                  textAlign: SurveyFlowTheme.of(context)
+                      .theme
+                      .inputStyles
+                      .textAlign,
+                  onTapOutside: (_) {
+                    FocusScope.of(context).unfocus();
+                  },
+                  onChanged: (_) {
+                    setState(() {});
+                  },
+                ),
+              ),
             ),
           ),
         ),

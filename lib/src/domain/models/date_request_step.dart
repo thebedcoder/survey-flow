@@ -3,6 +3,7 @@ import 'package:survey_flow/survey_flow.dart';
 
 part 'date_request_step.g.dart';
 
+/// Asks for a date, a time, or both.
 @JsonSerializable()
 class DateRequestStep extends SurveyRequestStep {
   const DateRequestStep({
@@ -18,7 +19,7 @@ class DateRequestStep extends SurveyRequestStep {
     super.buttonsAlignment = ButtonsAlignment.vertical,
   });
 
-  /// default 'd MMMM yyyy' for date, 'hh:mm' for time and 'd MMM yyyy hh:mm' for datetime
+  /// The default is 'd MMMM yyyy' for a date, 'HH:mm' for a time and 'd MMMM yyyy HH:mm' for both.
   final String? dateFormat;
 
   @override

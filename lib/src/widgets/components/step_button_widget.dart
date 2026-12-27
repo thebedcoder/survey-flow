@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:survey_flow/survey_flow.dart';
 
+/// Shows a [StepButton], and a progress indicator while its action runs.
 class StepButtonWidget extends StatefulWidget {
   const StepButtonWidget({
     super.key,
@@ -10,9 +11,16 @@ class StepButtonWidget extends StatefulWidget {
     this.stepValue,
   });
 
+  /// The button to show.
   final StepButton stepButton;
+
+  /// Called when the user presses a button.
   final ButtonPressedCallback onPressed;
+
+  /// The value that the predicate of the button checks.
   final String? stepValue;
+
+  /// False to disable the control.
   final bool enabled;
 
   @override
@@ -102,7 +110,7 @@ class _StepButtonWidgetState extends State<StepButtonWidget> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _title(context),
+        Flexible(child: _title(context)),
         const SizedBox(width: 12.0),
         const StepProgressIndicator(),
       ],
@@ -110,6 +118,6 @@ class _StepButtonWidgetState extends State<StepButtonWidget> {
   }
 
   Widget _title(BuildContext context) {
-    return Text(stepButton.text, maxLines: 1, overflow: TextOverflow.ellipsis);
+    return Text(stepButton.text, textAlign: TextAlign.center);
   }
 }

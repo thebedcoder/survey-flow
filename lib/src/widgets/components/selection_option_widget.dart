@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:survey_flow/src/utils/default_accent_color.dart';
 import 'package:survey_flow/survey_flow.dart';
 
+/// Shows one option of a select step.
 class SelectionOptionWidget extends StatelessWidget {
   const SelectionOptionWidget({
     super.key,
@@ -12,6 +14,7 @@ class SelectionOptionWidget extends StatelessWidget {
     this.enabled = true,
   });
 
+  /// An option of a step in which the user can select more than one option.
   const SelectionOptionWidget.multi({
     super.key,
     required this.option,
@@ -21,31 +24,48 @@ class SelectionOptionWidget extends StatelessWidget {
     this.enabled = true,
   }) : multi = true;
 
+  /// The option to show.
   final SelectOption option;
+
+  /// Called when the user taps the option.
   final Function(SelectOption option) onSelected;
+
+  /// True when the option is selected.
   final bool selected;
+
+  /// True while the survey handles a tap. The option is then disabled.
   final bool loading;
+
+  /// True when the user can select more than one option.
   final bool multi;
+
+  /// False to disable the control.
   final bool enabled;
 
   @override
   Widget build(BuildContext context) {
-    return OutlinedButton(
-      style:
-          SurveyFlowTheme.of(context).theme.buttonStyles.selectOption ??
-          SFButtonStyles.getSelectOptionDefault(context).copyWith(
-            backgroundColor: WidgetStateProperty.all(
-              _getBackgroundColor(context),
-            ),
-          ),
-      onPressed: (!enabled && !selected) || loading
-          ? null
-          : () {
-              onSelected(option);
-            },
-      child: loading && selected && !multi
-          ? _loading(context)
-          : _title(context),
+    return MergeSemantics(
+      child: Semantics(
+        selected: selected,
+        inMutuallyExclusiveGroup: multi ? null : true,
+        child: OutlinedButton(
+          style:
+              SurveyFlowTheme.of(context).theme.buttonStyles.selectOption ??
+              SFButtonStyles.getSelectOptionDefault(context).copyWith(
+                backgroundColor: WidgetStateProperty.all(
+                  _getBackgroundColor(context),
+                ),
+              ),
+          onPressed: (!enabled && !selected) || loading
+              ? null
+              : () {
+                  onSelected(option);
+                },
+          child: loading && selected && !multi
+              ? _loading(context)
+              : _title(context),
+        ),
+      ),
     );
   }
 
@@ -66,8 +86,7 @@ class SelectionOptionWidget extends StatelessWidget {
       children: [
         Text(
           option.text,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
           style: _getTitleStyle(context),
         ),
         if (option.description?.isNotEmpty == true)
@@ -75,6 +94,7 @@ class SelectionOptionWidget extends StatelessWidget {
             padding: const EdgeInsets.only(top: 4.0),
             child: Text(
               option.description!,
+              textAlign: TextAlign.center,
               style: _getDescriptionStyle(context),
             ),
           ),
@@ -84,7 +104,7 @@ class SelectionOptionWidget extends StatelessWidget {
 
   Color _getSelectedColor(BuildContext context) {
     return SurveyFlowTheme.of(context).theme.colors.optionSelected ??
-        Theme.of(context).primaryColor;
+        defaultAccentColor(context);
   }
 
   Color? _getBackgroundColor(BuildContext context) {

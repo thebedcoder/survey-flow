@@ -1,7 +1,9 @@
 import 'package:survey_flow/src/domain/models/button_navigation_condition.dart';
 
+/// Finds the next step in a list of conditions.
 extension ButtonNavigationConditionListUtils
     on List<ButtonNavigationCondition> {
+  /// The next step of the first condition that is true, or null.
   String? evaluate(dynamic stepResultValue) {
     for (ButtonNavigationCondition condition in this) {
       if (condition.matches(stepResultValue)) {
@@ -12,7 +14,9 @@ extension ButtonNavigationConditionListUtils
   }
 }
 
+/// Compares a condition with a value.
 extension ButtonNavigationConditionUtils on ButtonNavigationCondition {
+  /// True when the condition applies to [stepResultValue].
   bool matches(dynamic stepResultValue) {
     switch (type) {
       case ButtonNavigationConditionType.nextStep:

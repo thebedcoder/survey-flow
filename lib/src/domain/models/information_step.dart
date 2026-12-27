@@ -3,6 +3,7 @@ import 'package:survey_flow/survey_flow.dart';
 
 part 'information_step.g.dart';
 
+/// Shows a text and an optional image.
 @JsonSerializable()
 class InformationStep implements SurveyStep {
   const InformationStep({
@@ -28,9 +29,16 @@ class InformationStep implements SurveyStep {
   @override
   final StepImage? backgroundImage;
 
+  /// Shown below the description.
   final StepImage? image;
+
+  /// The main button.
   final StepButton primaryButton;
+
+  /// An optional second button, for example to skip the step.
   final StepButton? secondaryButton;
+
+  /// The direction in which the buttons are put.
   @JsonKey(unknownEnumValue: ButtonsAlignment.vertical)
   final ButtonsAlignment buttonsAlignment;
 

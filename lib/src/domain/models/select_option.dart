@@ -3,6 +3,7 @@ import 'package:survey_flow/survey_flow.dart';
 
 part 'select_option.g.dart';
 
+/// One option of a [SingleSelectStep] or a [MultiSelectStep].
 @JsonSerializable()
 class SelectOption extends StepButton {
   const SelectOption({
@@ -14,7 +15,10 @@ class SelectOption extends StepButton {
     super.navigationConditions,
   });
 
+  /// Shown below the text.
   final String? description;
+
+  /// The value that the [StepResult] contains when the user selects this option.
   final dynamic value;
 
   @override

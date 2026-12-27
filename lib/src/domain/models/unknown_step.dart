@@ -3,6 +3,7 @@ import 'package:survey_flow/src/domain/models/models.dart';
 
 part 'unknown_step.g.dart';
 
+/// A step whose type has no converter.
 @JsonSerializable()
 class UnknownStep implements SurveyStep {
   const UnknownStep({

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:survey_flow/survey_flow.dart';
 
+/// Shows the primary and secondary buttons of a step.
 class StepButtons extends StatelessWidget {
   const StepButtons({
     super.key,
@@ -11,10 +12,19 @@ class StepButtons extends StatelessWidget {
     this.buttonsAlignment = ButtonsAlignment.vertical,
   });
 
+  /// The main button.
   final StepButton primaryButton;
+
+  /// An optional second button, for example to skip the step.
   final StepButton? secondaryButton;
+
+  /// Called when the user presses a button.
   final ButtonPressedCallback onPressed;
+
+  /// The value that the predicate of the button checks.
   final String? stepValue;
+
+  /// The direction in which the buttons are put.
   final ButtonsAlignment buttonsAlignment;
 
   @override
@@ -82,20 +92,13 @@ class StepButtons extends StatelessWidget {
     final bool fullWidth =
         SurveyFlowTheme.of(context).theme.buttonStyles.buttonWidth ==
         SFButtonWidth.full;
-    if (fullWidth) {
-      return Expanded(
-        child: StepButtonWidget(
-          stepButton: button,
-          onPressed: onPressed,
-          stepValue: stepValue,
-        ),
-      );
-    } else {
-      return StepButtonWidget(
+    return Flexible(
+      fit: fullWidth ? FlexFit.tight : FlexFit.loose,
+      child: StepButtonWidget(
         stepButton: button,
         onPressed: onPressed,
         stepValue: stepValue,
-      );
-    }
+      ),
+    );
   }
 }

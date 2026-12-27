@@ -11,8 +11,8 @@ Inspired by [survey_kit](https://pub.dev/packages/survey_kit).
 ###### Custom design + bottom sheet
 
 <p align="center">
-<img src="https://github.com/theRealGetman/survey-flow/raw/master/doc/fullscreen.gif" width="350"></img>
-<img src="https://github.com/theRealGetman/survey-flow/raw/master/doc/bottomsheet.gif" width="350"></img>
+<img src="https://github.com/thebedcoder/survey-flow/raw/master/doc/fullscreen.gif" width="350"></img>
+<img src="https://github.com/thebedcoder/survey-flow/raw/master/doc/bottomsheet.gif" width="350"></img>
 </p>
 
 
@@ -25,6 +25,10 @@ dependencies:
   survey_flow: ^latest_version
 ```
 Then, run `flutter pub get` to download the package.
+
+Version 2 needs Flutter 3.47 or later. Your app must import Material widgets from
+`package:material_ui/material_ui.dart`, not from the deprecated `package:flutter/material.dart`. To
+change the imports, run `dart fix --apply --code=migrate_design_widgets`.
 
 # Usage
 
@@ -55,7 +59,7 @@ final List<SurveyStep> steps = [
 ```
 
 Predefined step types and components documentation you can find below.
-More examples you can find in this [Example repository](https://github.com/theRealGetman/survey-flow/tree/master/example).
+More examples you can find in this [Example repository](https://github.com/thebedcoder/survey-flow/tree/master/example).
 
 ## Displaying a Survey
 To display a survey, use the `SurveyFlow` widget:
@@ -106,11 +110,35 @@ showModalSurveyFlow(
 );
 ```
 
+## Using the results of earlier steps
+A title or a description can show the result of an earlier step. Write the `id` of that step in braces.
+This also works for steps from JSON:
+
+```dart
+const List<SurveyStep> steps = [
+   TextRequestStep(id: 'worry', title: 'What are you worried about?'),
+   InformationStep(title: 'Are you still worried about {worry}?'),
+];
+```
+
+A selected option is shown as its text, and a date in the format of its step. A placeholder with no
+result stays as it is. In your own step widget, read the results from the context:
+
+```dart
+final dynamic worry = SurveyResults.of(context).valueOf('worry');
+```
+
+## Accessibility
+- Selected options are announced as selected, and the title of a step is a heading.
+- Long steps scroll, also with large text. The buttons stay visible.
+- With Reduce Motion, the next step appears at once and Lottie animations show their last frame.
+- Screen readers ignore the images of a step. If an image has a meaning, set its `semanticLabel`.
+
 ## Predefined step types:
 
 ### `InformationStep`
 <p align="center">
-<img src="https://raw.githubusercontent.com/theRealGetman/survey-flow/master/doc/information.png" width="320"></img>
+<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/information.png" width="320"></img>
 </p>
 
 ```dart
@@ -138,7 +166,7 @@ InformationStep(
 
 ### `SingleSelectStep`
 <p align="center">
-<img src="https://raw.githubusercontent.com/theRealGetman/survey-flow/master/doc/single-select.png" width="320"></img>
+<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/single-select.png" width="320"></img>
 </p>
 
 ```dart
@@ -186,8 +214,8 @@ SingleSelectStep(
 
 ### `MultiSelectStep`
 <p align="center">
-<img src="https://raw.githubusercontent.com/theRealGetman/survey-flow/master/doc/multi-select.png" width="320"></img>
-<img src="https://raw.githubusercontent.com/theRealGetman/survey-flow/master/doc/multi-select-2.png" width="320"></img>
+<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/multi-select.png" width="320"></img>
+<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/multi-select-2.png" width="320"></img>
 </p>
 
 ```dart
@@ -233,7 +261,7 @@ MultiSelectStep(
 
 ### `NumberRequestStep`
 <p align="center">
-<img src="https://raw.githubusercontent.com/theRealGetman/survey-flow/master/doc/number-request.png" width="320"></img>
+<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/number-request.png" width="320"></img>
 </p>
 
 ```dart
@@ -263,7 +291,7 @@ NumberRequestStep(
 
 ### `TextRequestStep`
 <p align="center">
-<img src="https://raw.githubusercontent.com/theRealGetman/survey-flow/master/doc/text-request.png" width="320"></img>
+<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/text-request.png" width="320"></img>
 </p>
 
 ```dart
@@ -290,8 +318,8 @@ TextRequestStep(
 
 ### `DateRequestStep`
 <p align="center">
-<img src="https://raw.githubusercontent.com/theRealGetman/survey-flow/master/doc/date-request.png" width="320"></img>
-<img src="https://raw.githubusercontent.com/theRealGetman/survey-flow/master/doc/time-request.png" width="320"></img>
+<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/date-request.png" width="320"></img>
+<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/time-request.png" width="320"></img>
 </p>
 
 ```dart
@@ -466,6 +494,7 @@ StepImage.svg(
 | **height** *double?*          |   Null   | Image height.                                                                |
 | **position** *ImagePosition?* |   Null   | Position of image on the screen. Usually used to position background image.  |
 | **opacity** *double*          |   1.0    | Image opacity.                                                               |
+| **semanticLabel** *String?*   |   Null   | What a screen reader says. If null, screen readers ignore the image.         |
 
 ```dart
 enum StepImageSource {
@@ -556,4 +585,4 @@ Feel free to contact me (a.e.getman@gmail.com) or create Pull Requests/Issues fo
 
 # License
 
-Survey Flow is licensed under the [MIT License](https://github.com/theRealGetman/survey-flow/blob/master/LICENSE).
+Survey Flow is licensed under the [MIT License](https://github.com/thebedcoder/survey-flow/blob/master/LICENSE).

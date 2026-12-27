@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:survey_flow/survey_flow.dart';
 
+/// Shows a list of buttons.
 class StepButtonsList extends StatelessWidget {
   const StepButtonsList({
     super.key,
@@ -8,7 +9,10 @@ class StepButtonsList extends StatelessWidget {
     required this.onPressed,
   });
 
+  /// The buttons to show.
   final List<StepButton> buttons;
+
+  /// Called when the user presses a button.
   final ButtonPressedCallback onPressed;
 
   @override

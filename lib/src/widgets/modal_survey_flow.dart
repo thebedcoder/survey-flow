@@ -1,7 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:survey_flow/src/utils/reduce_motion.dart';
 import 'package:survey_flow/survey_flow.dart';
 
+/// Shows a survey in a modal sheet, one sheet for each step.
+///
+/// The parameters are the same as in [SurveyFlow]. [onFinish] must close the last sheet with
+/// `Navigator.of(context).pop()`. When the user closes the sheet, [onFinish] is not called.
 Future<void> showModalSurveyFlow({
   required BuildContext context,
   required List<SurveyStep> initialSteps,
@@ -67,21 +72,20 @@ class _ModalSurveyFlowState extends State<_ModalSurveyFlow> {
     super.initState();
 
     steps.addAll(widget.initialSteps);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-
-    SchedulerBinding.instance.addPostFrameCallback(
-      (_) => _show(context, steps.first),
-    );
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _show(context, steps.first);
+      }
+    });
   }
 
   Future<void> _show(BuildContext context, SurveyStep step) async {
     final result = await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      sheetAnimationStyle: reducesMotion(context)
+          ? AnimationStyle.noAnimation
+          : null,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(widget.themeData.modalStyle.borderRadius),
@@ -95,19 +99,26 @@ class _ModalSurveyFlowState extends State<_ModalSurveyFlow> {
         }
         return SurveyFlowTheme(
           theme: widget.themeData,
-          child: Builder(
-            builder: (context) {
-              return Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(
-                      SurveyFlowTheme.of(context).theme.modalStyle.borderRadius,
+          child: SurveyResults(
+            results: results,
+            steps: steps,
+            child: Builder(
+              builder: (context) {
+                return Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(
+                        SurveyFlowTheme.of(context)
+                            .theme
+                            .modalStyle
+                            .borderRadius,
+                      ),
                     ),
                   ),
-                ),
-                child: _mapStep(context, step),
-              );
-            },
+                  child: _mapStep(context, step),
+                );
+              },
+            ),
           ),
         );
       },

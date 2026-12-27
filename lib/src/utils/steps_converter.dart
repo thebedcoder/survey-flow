@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:survey_flow/survey_flow.dart';
 
+/// Reads a step from JSON, by its `stepType`. Add your own steps here.
 final Map<String, SurveyStep Function(Map<String, dynamic>)> stepsConverters = {
   'information': (v) => InformationStep.fromJson(v),
   'request': (v) => SurveyRequestStep.fromJson(v),
@@ -12,6 +13,7 @@ final Map<String, SurveyStep Function(Map<String, dynamic>)> stepsConverters = {
   'multiSelect': (v) => MultiSelectStep.fromJson(v),
 };
 
+/// Reads a [SurveyStep] from JSON with [stepsConverters].
 class SurveyStepConverter
     implements JsonConverter<SurveyStep, Map<String, dynamic>?> {
   const SurveyStepConverter();
@@ -35,6 +37,7 @@ class SurveyStepConverter
   }
 }
 
+/// Reads a step from JSON by its `elementType`, or gives null on an error.
 class DynamicScreenNullableConverter
     implements JsonConverter<SurveyStep?, Map<String, dynamic>?> {
   const DynamicScreenNullableConverter();

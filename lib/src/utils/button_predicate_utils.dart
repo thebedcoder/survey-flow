@@ -1,6 +1,8 @@
 import 'package:survey_flow/src/domain/models/button_predicate.dart';
 
+/// Compares a predicate with a value.
 extension ButtonPredicateUtils on ButtonPredicate {
+  /// True when the predicate applies to [stepValue].
   bool matches(dynamic stepValue) {
     switch (type) {
       case ButtonPredicateType.notEmpty:

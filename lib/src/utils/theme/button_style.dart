@@ -1,5 +1,6 @@
 part of 'survey_flow_theme.dart';
 
+/// The button styles of a survey.
 class SFButtonStyles {
   const SFButtonStyles({
     this.primary,
@@ -8,11 +9,19 @@ class SFButtonStyles {
     this.buttonWidth = SFButtonWidth.full,
   });
 
+  /// The style of primary buttons.
   final ButtonStyle? primary;
+
+  /// The style of secondary buttons.
   final ButtonStyle? secondary;
+
+  /// The style of options. It also replaces the color of a selected option.
   final ButtonStyle? selectOption;
+
+  /// How wide the buttons are.
   final SFButtonWidth buttonWidth;
 
+  /// The style of primary buttons when [primary] is null.
   static ButtonStyle getPrimaryDefault(BuildContext context) =>
       ElevatedButton.styleFrom(
         disabledForegroundColor: SurveyFlowTheme.of(context)
@@ -37,7 +46,9 @@ class SFButtonStyles {
               .dimens
               .buttonHorizontalPadding,
         ),
-        backgroundColor: SurveyFlowTheme.of(context).theme.colors.button,
+        backgroundColor:
+            SurveyFlowTheme.of(context).theme.colors.button ??
+            defaultAccentColor(context),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(
             SurveyFlowTheme.of(context).theme.dimens.buttonBorderRadius,
@@ -45,6 +56,7 @@ class SFButtonStyles {
         ),
       );
 
+  /// The style of secondary buttons when [secondary] is null.
   static ButtonStyle getSecondaryDefault(BuildContext context) =>
       TextButton.styleFrom(
         disabledForegroundColor: SurveyFlowTheme.of(context)
@@ -76,6 +88,7 @@ class SFButtonStyles {
         ),
       );
 
+  /// The style of options when [selectOption] is null.
   static ButtonStyle getSelectOptionDefault(BuildContext context) =>
       OutlinedButton.styleFrom(
         disabledForegroundColor: SurveyFlowTheme.of(context)
@@ -111,4 +124,5 @@ class SFButtonStyles {
       );
 }
 
+/// How wide the buttons of a survey are.
 enum SFButtonWidth { full, wrap }

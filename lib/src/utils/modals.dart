@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:survey_flow/src/utils/platform.dart';
 
+/// Shows the date picker of the platform.
 Future<DateTime?> showPlatformDatePicker(
   BuildContext context, {
   DateTime? initialDate,
@@ -37,6 +38,7 @@ Future<DateTime?> showPlatformDatePicker(
   }
 }
 
+/// Shows the time picker of the platform.
 Future<TimeOfDay?> showPlatformTimePicker(
   BuildContext context, {
   DateTime? initialDate,
@@ -65,6 +67,7 @@ Future<TimeOfDay?> showPlatformTimePicker(
   }
 }
 
+/// Shows a date picker, then a time picker.
 Future<DateTime?> showPlatformDateAndTimePicker(
   BuildContext context, {
   DateTime? initialDate,

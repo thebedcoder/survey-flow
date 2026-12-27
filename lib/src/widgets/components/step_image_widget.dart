@@ -1,16 +1,25 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lottie/lottie.dart';
+import 'package:survey_flow/src/utils/reduce_motion.dart';
 import 'package:survey_flow/survey_flow.dart';
 
+/// Shows a [StepImage].
 class StepImageWidget extends StatelessWidget {
   const StepImageWidget({super.key, required this.image});
 
+  /// The image to show.
   final StepImage image;
 
   @override
   Widget build(BuildContext context) {
-    return Opacity(opacity: image.opacity, child: _getImage(context));
+    return Semantics(
+      image: image.semanticLabel != null,
+      label: image.semanticLabel,
+      child: ExcludeSemantics(
+        child: Opacity(opacity: image.opacity, child: _getImage(context)),
+      ),
+    );
   }
 
   Widget _getImage(BuildContext context) {
@@ -73,10 +82,15 @@ class StepImageWidget extends StatelessWidget {
   }
 
   Widget _lottie(BuildContext context) {
+    // with Reduce Motion, show the last frame
+    final Animation<double>? controller = reducesMotion(context)
+        ? kAlwaysCompleteAnimation
+        : null;
     switch (image.source) {
       case StepImageSource.local:
         return LottieBuilder.asset(
           image.path,
+          controller: controller,
           width: _getWidth(context),
           height: image.height,
           fit: BoxFit.fitWidth,
@@ -84,6 +98,7 @@ class StepImageWidget extends StatelessWidget {
       case StepImageSource.network:
         return LottieBuilder.network(
           image.path,
+          controller: controller,
           width: _getWidth(context),
           height: image.height,
           fit: BoxFit.fitWidth,
