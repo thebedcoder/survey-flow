@@ -12,6 +12,7 @@
 * Long steps scroll, and their buttons stay visible
 * Fixed "setState() called after dispose()" when the app closes a survey inside a callback. `onSubmit`
   and `onFinish` are not called after the survey is closed
+* A `SurveyRequestStep` with a date type no longer throws when the user taps the field
 
 ## 1.0.3
 

@@ -27,6 +27,36 @@ void main() {
     }, variant: apple);
   }
 
+  testWidgets('the survey can close while the Cupertino picker is open', (
+    tester,
+  ) async {
+    final showSurvey = ValueNotifier(true);
+    addTearDown(showSurvey.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ValueListenableBuilder(
+          valueListenable: showSurvey,
+          builder: (context, show, _) => show
+              ? SurveyFlow(
+                  initialSteps: const [DateRequestStep(title: 'When')],
+                  onFinish: () {},
+                )
+              : const SizedBox(),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(TextField), warnIfMissed: false);
+    await tester.pumpAndSettle();
+
+    showSurvey.value = false;
+    await tester.pump();
+    tester
+        .widget<CupertinoDatePicker>(find.byType(CupertinoDatePicker))
+        .onDateTimeChanged(DateTime(2020));
+
+    expect(tester.takeException(), isNull);
+  }, variant: apple);
+
   testWidgets('the progress indicator follows the platform', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(

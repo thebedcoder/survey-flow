@@ -66,4 +66,63 @@ void main() {
 
     expect(tester.takeException(), isNull);
   });
+
+  for (final modal in [false, true]) {
+    testWidgets('a custom action can pop the survey, modal: $modal', (
+      tester,
+    ) async {
+      var submitted = 0;
+      var finished = 0;
+      late BuildContext host;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) {
+              host = context;
+              return const Text('Home');
+            },
+          ),
+        ),
+      );
+      const steps = [InformationStep(title: 'Step', primaryButton: _close)];
+      Future<String> close([StepResult? result]) async {
+        Navigator.of(host).pop();
+        return StepActions.next;
+      }
+
+      Future<List<SurveyStep>> submit(List<StepResult> results) async {
+        submitted++;
+        return const [];
+      }
+
+      if (modal) {
+        showModalSurveyFlow(
+          context: host,
+          initialSteps: steps,
+          actionHandler: {'close': close},
+          onSubmit: submit,
+          onFinish: () => finished++,
+        );
+      } else {
+        Navigator.of(host).push(
+          MaterialPageRoute<void>(
+            builder: (_) => SurveyFlow(
+              initialSteps: steps,
+              actionHandler: {'close': close},
+              onSubmit: submit,
+              onFinish: () => finished++,
+            ),
+          ),
+        );
+      }
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Home'), findsOneWidget);
+      expect(find.text('Step'), findsNothing);
+      expect(submitted, 0);
+      expect(finished, 0);
+    });
+  }
 }

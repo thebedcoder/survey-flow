@@ -1,12 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:survey_flow/src/utils/date_pattern.dart';
 import 'package:survey_flow/src/widgets/components/step_layout.dart';
 import 'package:survey_flow/survey_flow.dart';
 
-const String _dateFormat = 'd MMMM yyyy';
-const String _timeFormat = 'HH:mm';
-const String _dateTimeFormat = 'd MMMM yyyy HH:mm';
-
+/// Shows a [SurveyRequestStep].
 class DataRequestStepWidget extends StatefulWidget {
   const DataRequestStepWidget({
     super.key,
@@ -14,7 +12,10 @@ class DataRequestStepWidget extends StatefulWidget {
     required this.onPressed,
   });
 
+  /// The step to show.
   final SurveyRequestStep step;
+
+  /// Called when the user presses a button.
   final ButtonPressedCallback onPressed;
 
   @override
@@ -63,18 +64,12 @@ class _DataRequestStepWidgetState extends State<DataRequestStepWidget> {
           ),
         ),
       ),
-      footer: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          StepButtons(
-            stepValue: _controller.text,
-            primaryButton: step.primaryButton,
-            secondaryButton: step.secondaryButton,
-            buttonsAlignment: step.buttonsAlignment,
-            onPressed: _onPressed,
-          ),
-          SizedBox(height: MediaQuery.of(context).viewInsets.bottom),
-        ],
+      footer: StepButtons(
+        stepValue: _controller.text,
+        primaryButton: step.primaryButton,
+        secondaryButton: step.secondaryButton,
+        buttonsAlignment: step.buttonsAlignment,
+        onPressed: _onPressed,
       ),
     );
   }
@@ -120,85 +115,53 @@ class _DataRequestStepWidgetState extends State<DataRequestStepWidget> {
     });
   }
 
-  Future<void> _showDatePicker(BuildContext context) async {
-    final DateFormat dateFormat = DateFormat(dateFormatPattern);
-    DateTime? selected;
-
-    final DateTime initialDate = _selectedDate ?? DateTime.now();
+  void _select(DateTime date) {
+    // the survey can close while the picker is open
+    if (!mounted) {
+      return;
+    }
     setState(() {
-      _selectedDate = initialDate;
-      _controller.text = dateFormat.format(initialDate);
+      _selectedDate = date;
+      _controller.text = DateFormat(datePatternOf(step)).format(date);
     });
+  }
 
+  Future<void> _showDatePicker(BuildContext context) async {
+    final DateTime initialDate = _selectedDate ?? DateTime.now();
+    _select(initialDate);
+
+    DateTime? selected;
     if (step.type == RequestType.date) {
       selected = await showPlatformDatePicker(
         context,
         initialDate: initialDate,
-        onDateTimeChanged: (DateTime selectedDate) {
-          setState(() {
-            _selectedDate = DateUtils.dateOnly(selectedDate);
-            _controller.text = dateFormat.format(selectedDate);
-          });
-        },
+        onDateTimeChanged: (date) => _select(DateUtils.dateOnly(date)),
       );
       if (selected != null) {
         selected = DateUtils.dateOnly(selected);
       }
     } else if (step.type == RequestType.time) {
-      final TimeOfDay? timeOfDay = await showPlatformTimePicker(
+      final TimeOfDay? time = await showPlatformTimePicker(
         context,
         initialDate: initialDate,
-        onDateTimeChanged: (DateTime selectedDate) {
-          setState(() {
-            _selectedDate = selectedDate;
-            _controller.text = dateFormat.format(selectedDate);
-          });
-        },
+        onDateTimeChanged: _select,
       );
-      if (timeOfDay != null) {
-        selected = DateTime(0, 0, 0, timeOfDay.hour, timeOfDay.minute);
+      if (time != null) {
+        selected = DateTime(0, 0, 0, time.hour, time.minute);
       }
     } else if (step.type == RequestType.dateAndTime) {
       selected = await showPlatformDateAndTimePicker(
         context,
         initialDate: initialDate,
-        onDateTimeChanged: (DateTime selectedDate) {
-          setState(() {
-            _selectedDate = selectedDate;
-            _controller.text = dateFormat.format(selectedDate);
-          });
-        },
+        onDateTimeChanged: _select,
       );
     }
-    if (selected != null && mounted) {
-      setState(() {
-        _selectedDate = selected;
-        _controller.text = dateFormat.format(selected!);
-      });
+    if (selected != null) {
+      _select(selected);
     }
   }
 
-  String get dateFormatPattern {
-    final DateRequestStep dateRequestStep = step as DateRequestStep;
-    if (dateRequestStep.dateFormat?.isNotEmpty == true) {
-      return dateRequestStep.dateFormat!;
-    }
-    switch (step.type) {
-      case RequestType.date:
-        return _dateFormat;
-      case RequestType.time:
-        return _timeFormat;
-      case RequestType.dateAndTime:
-        return _dateTimeFormat;
-      default:
-        throw UnsupportedError('Wrong step type for date picker');
-    }
-  }
-
-  bool get isDatePicker =>
-      step.type == RequestType.date ||
-      step.type == RequestType.time ||
-      step.type == RequestType.dateAndTime;
+  bool get isDatePicker => datePatternOf(step) != null;
 
   dynamic get resultValue {
     switch (step.type) {

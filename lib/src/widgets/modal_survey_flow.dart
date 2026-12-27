@@ -57,6 +57,10 @@ class _ModalSurveyFlowState extends State<_ModalSurveyFlow> {
   List<SurveyStep> steps = [];
   List<StepResult> results = [];
   int _currentStep = 0;
+  ModalRoute<Object?>? _sheetRoute;
+
+  // a sheet that is popped stays mounted until its transition ends
+  bool get _isClosed => !mounted || _sheetRoute?.isActive == false;
 
   @override
   void initState() {
@@ -84,6 +88,11 @@ class _ModalSurveyFlowState extends State<_ModalSurveyFlow> {
         ),
       ),
       builder: (BuildContext context) {
+        final ModalRoute<Object?>? route = ModalRoute.of(context);
+        // the sheet of the step before also builds while it closes
+        if (route?.isActive == true) {
+          _sheetRoute = route;
+        }
         return SurveyFlowTheme(
           theme: widget.themeData,
           child: Builder(
@@ -158,9 +167,9 @@ class _ModalSurveyFlowState extends State<_ModalSurveyFlow> {
     // handle custom actions
     if (widget.actionHandler?.containsKey(action) == true) {
       action = await widget.actionHandler![action]!(result);
-      if (!mounted) {
-        return;
-      }
+    }
+    if (_isClosed) {
+      return;
     }
     if (result != null && action != StepActions.skip) {
       results.add(result);
@@ -170,7 +179,7 @@ class _ModalSurveyFlowState extends State<_ModalSurveyFlow> {
       // last page, so we need to submit
       if (widget.onSubmit != null) {
         final List<SurveyStep> newSteps = await widget.onSubmit!(results);
-        if (!mounted) {
+        if (_isClosed) {
           return;
         }
         shouldFinish = newSteps.isEmpty;
