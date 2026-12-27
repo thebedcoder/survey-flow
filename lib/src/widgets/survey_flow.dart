@@ -78,9 +78,14 @@ class _SurveyFlowState extends State<SurveyFlow> {
     return SurveyFlowTheme(
       theme: withDefaultTextColors(
         widget.themeData,
-        background:
-            widget.themeData.colors.background ??
+        // a transparent survey shows what is behind it, usually the page
+        background: Color.alphaBlend(
+          widget.themeData.colors.background ?? Colors.transparent,
+          Color.alphaBlend(
             Theme.of(context).scaffoldBackgroundColor,
+            Theme.of(context).colorScheme.surface,
+          ),
+        ),
       ),
       child: Builder(
         builder: (context) {

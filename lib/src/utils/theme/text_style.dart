@@ -3,6 +3,8 @@ part of 'survey_flow_theme.dart';
 /// The text styles of a survey.
 ///
 /// A style with no color is black on a light background and white on a dark background.
+/// An image behind a step has no effect on this color. When the image and the background are not
+/// both light or both dark, set the colors of the text.
 class SFTextStyles {
   const SFTextStyles({
     this.title = const TextStyle(

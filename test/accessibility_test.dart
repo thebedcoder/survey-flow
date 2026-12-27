@@ -139,6 +139,10 @@ void main() {
     'dark app': (ThemeData.dark(), const SFColors()),
     'dark survey in a light app': (ThemeData.light(), dark),
     'light survey in a dark app': (ThemeData.dark(), light),
+    'survey with a strong color': (
+      ThemeData.light(),
+      const SFColors(background: Colors.green),
+    ),
   };
   for (final MapEntry(key: name, value: (theme, colors)) in themes.entries) {
     for (final step in const [
@@ -184,6 +188,129 @@ void main() {
     ], theme: ThemeData.dark());
 
     await expectLater(tester, meetsGuideline(textContrastGuideline));
+  });
+
+  const lightFill = InputDecoration(filled: true, fillColor: Colors.white);
+  const skip = StepButton.skip(style: StepButtonStyle.elevated);
+  const optionStep = MultiSelectStep(title: 'Title', options: _options);
+  const textStep = TextRequestStep(title: 'Title', hint: 'Hint');
+  final filledTheme = ThemeData(
+    inputDecorationTheme: const InputDecorationThemeData(
+      filled: true,
+      fillColor: Colors.white,
+    ),
+  );
+  final surfaces = <String, (ThemeData, SurveyFlowThemeData, SurveyStep)>{
+    'light option buttons in a dark app': (
+      ThemeData.dark(),
+      SurveyFlowThemeData(
+        buttonStyles: SFButtonStyles(
+          selectOption: OutlinedButton.styleFrom(backgroundColor: Colors.white),
+        ),
+      ),
+      optionStep,
+    ),
+    'an elevated secondary button of a dark survey in a light app': (
+      ThemeData.light(),
+      const SurveyFlowThemeData(colors: dark),
+      const TextRequestStep(title: 'Title', secondaryButton: skip),
+    ),
+    'a light field in a dark app': (
+      ThemeData.dark(),
+      const SurveyFlowThemeData(
+        inputStyles: SFInputStyles(decoration: lightFill),
+      ),
+      textStep,
+    ),
+    'a light field from a builder in a dark app': (
+      ThemeData.dark(),
+      SurveyFlowThemeData(
+        inputStyles: SFInputStyles(decorationBuilder: (_, _) => lightFill),
+      ),
+      textStep,
+    ),
+    'a field of a light app theme in a dark survey': (
+      filledTheme,
+      const SurveyFlowThemeData(colors: dark),
+      textStep,
+    ),
+  };
+  for (final MapEntry(key: name, value: (theme, surveyTheme, step))
+      in surfaces.entries) {
+    testWidgets('text is readable on $name', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          home: SurveyFlow(
+            initialSteps: [step],
+            themeData: surveyTheme,
+            onFinish: () {},
+          ),
+        ),
+      );
+      if (find.text('Hint').evaluate().isNotEmpty) {
+        final hint = tester.widget<Text>(find.text('Hint'));
+        expect(hint.style?.color, Colors.black.withValues(alpha: 0.5));
+      }
+      if (step is TextRequestStep) {
+        await tester.enterText(find.byType(TextField), 'Ada');
+        await tester.pumpAndSettle();
+        // the guideline does not check the text in a field
+        if (name.contains('field')) {
+          final field = tester.widget<EditableText>(find.byType(EditableText));
+          expect(field.style.color?.toARGB32(), Colors.black.toARGB32());
+        }
+      }
+
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+    });
+  }
+
+  testWidgets('text is black in a transparent survey in a light app', (
+    tester,
+  ) async {
+    // the guideline cannot check text on a transparent background
+    await pumpSurvey(
+      tester,
+      const [optionStep],
+      themeData: const SurveyFlowThemeData(
+        colors: SFColors(background: Colors.transparent),
+      ),
+    );
+
+    final title = tester.widget<Text>(find.text('Title'));
+    expect(title.style?.color?.toARGB32(), Colors.black.toARGB32());
+  });
+
+  testWidgets('text is readable in a modal survey with a Material 2 canvas', (
+    tester,
+  ) async {
+    await pumpModalSurvey(tester, const [
+      optionStep,
+    ], theme: ThemeData(useMaterial3: false, canvasColor: Colors.black));
+
+    // the default button color of Material 2 has less contrast
+    final title = tester.widget<Text>(find.text('Title'));
+    expect(title.style?.color?.toARGB32(), Colors.white.toARGB32());
+  });
+
+  testWidgets('the text color of a custom option style is used', (
+    tester,
+  ) async {
+    await pumpSurvey(
+      tester,
+      const [MultiSelectStep(title: 'Colors', options: _options)],
+      themeData: SurveyFlowThemeData(
+        buttonStyles: SFButtonStyles(
+          selectOption: OutlinedButton.styleFrom(
+            foregroundColor: Colors.white,
+            backgroundColor: Colors.indigo,
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.widget<Text>(find.text('Blue')).style!.color, Colors.white);
   });
 
   testWidgets('a change of Reduce Motion does not restart a modal survey', (

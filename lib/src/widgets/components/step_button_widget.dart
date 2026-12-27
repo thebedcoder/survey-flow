@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:survey_flow/src/utils/default_text_colors.dart';
 import 'package:survey_flow/survey_flow.dart';
 
 /// Shows a [StepButton], and a progress indicator while its action runs.
@@ -84,8 +85,30 @@ class _StepButtonWidgetState extends State<StepButtonWidget> {
             SFButtonStyles.getPrimaryDefault(context);
       case StepButtonType.secondary:
         return SurveyFlowTheme.of(context).theme.buttonStyles.secondary ??
-            SFButtonStyles.getSecondaryDefault(context);
+            _secondaryDefault(context);
     }
+  }
+
+  ButtonStyle _secondaryDefault(BuildContext context) {
+    final ButtonStyle style = SFButtonStyles.getSecondaryDefault(context);
+    final Color? color = SurveyFlowTheme.of(context)
+        .theme
+        .textStyles
+        .secondaryButton
+        .color;
+    // an elevated button has its own background, from the app theme
+    if (stepButton.style != StepButtonStyle.elevated ||
+        color is! DefaultTextColor) {
+      return style;
+    }
+    final Color textColor = color.on(elevatedButtonBackground(context));
+    return style.copyWith(
+      foregroundColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.disabled)
+            ? textColor.withValues(alpha: 0.5)
+            : textColor,
+      ),
+    );
   }
 
   Future<void> _onPressed() async {

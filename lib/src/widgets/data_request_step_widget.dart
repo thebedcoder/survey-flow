@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:survey_flow/src/utils/date_pattern.dart';
+import 'package:survey_flow/src/utils/default_text_colors.dart';
 import 'package:survey_flow/src/utils/fill_results.dart';
 import 'package:survey_flow/src/widgets/components/step_layout.dart';
 import 'package:survey_flow/survey_flow.dart';
@@ -33,6 +34,11 @@ class _DataRequestStepWidgetState extends State<DataRequestStepWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final InputDecoration decoration = _decoration(context);
+    final TextStyle textStyle = SurveyFlowTheme.of(context)
+        .theme
+        .textStyles
+        .textField;
     return StepLayout(
       step: step,
       content: Padding(
@@ -49,9 +55,14 @@ class _DataRequestStepWidgetState extends State<DataRequestStepWidget> {
               child: AbsorbPointer(
                 absorbing: isDatePicker,
                 child: TextField(
-                  style: SurveyFlowTheme.of(context).theme.textStyles.textField,
+                  style: textStyle.copyWith(
+                    color: textColorOn(
+                      fieldFill(context, decoration),
+                      textStyle.color,
+                    ),
+                  ),
                   enabled: !isLoading,
-                  decoration: _decoration(context),
+                  decoration: decoration,
                   controller: _controller,
                   keyboardType: textInputType,
                   textAlign: SurveyFlowTheme.of(context)

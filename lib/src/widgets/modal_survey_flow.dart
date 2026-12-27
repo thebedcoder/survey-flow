@@ -103,10 +103,7 @@ class _ModalSurveyFlowState extends State<_ModalSurveyFlow> {
         return SurveyFlowTheme(
           theme: withDefaultTextColors(
             widget.themeData,
-            background:
-                Theme.of(context).bottomSheetTheme.modalBackgroundColor ??
-                Theme.of(context).bottomSheetTheme.backgroundColor ??
-                Theme.of(context).colorScheme.surfaceContainerLow,
+            background: _sheetColor(context),
           ),
           child: SurveyResults(
             results: results,
@@ -135,6 +132,18 @@ class _ModalSurveyFlowState extends State<_ModalSurveyFlow> {
     if (result == null && context.mounted) {
       Navigator.of(context).pop();
     }
+  }
+
+  // the same color as [showModalBottomSheet] uses
+  Color _sheetColor(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final Color color =
+        theme.bottomSheetTheme.modalBackgroundColor ??
+        theme.bottomSheetTheme.backgroundColor ??
+        (theme.useMaterial3
+            ? theme.colorScheme.surfaceContainerLow
+            : theme.canvasColor);
+    return Color.alphaBlend(color, theme.colorScheme.surface);
   }
 
   @override
