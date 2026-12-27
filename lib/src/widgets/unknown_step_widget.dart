@@ -3,10 +3,10 @@ import 'package:survey_flow/survey_flow.dart';
 
 class UnknownStepWidget extends StatelessWidget {
   const UnknownStepWidget({
-    Key? key,
+    super.key,
     required this.step,
     required this.onPressed,
-  }) : super(key: key);
+  });
 
   final SurveyStep step;
   final ButtonPressedCallback onPressed;

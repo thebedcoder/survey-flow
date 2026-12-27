@@ -1,4 +1,4 @@
-library utils;
+library;
 
 export 'button_navigation_condition_utils.dart';
 export 'button_predicate_utils.dart';

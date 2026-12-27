@@ -21,7 +21,7 @@ class SFInputStyles {
     hintStyle: SurveyFlowTheme.of(context).theme.textStyles.description
         .copyWith(
           color: SurveyFlowTheme.of(context).theme.textStyles.description.color
-              ?.withOpacity(0.5),
+              ?.withValues(alpha: 0.5),
         ),
     contentPadding: EdgeInsets.symmetric(
       vertical: SurveyFlowTheme.of(context)

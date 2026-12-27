@@ -20,7 +20,7 @@ class SFButtonStyles {
             .textStyles
             .primaryButton
             .color
-            ?.withOpacity(0.5),
+            ?.withValues(alpha: 0.5),
         foregroundColor: SurveyFlowTheme.of(context)
             .theme
             .textStyles
@@ -52,7 +52,7 @@ class SFButtonStyles {
             .textStyles
             .secondaryButton
             .color
-            ?.withOpacity(0.5),
+            ?.withValues(alpha: 0.5),
         foregroundColor: SurveyFlowTheme.of(context)
             .theme
             .textStyles
@@ -83,7 +83,7 @@ class SFButtonStyles {
             .textStyles
             .option
             .color
-            ?.withOpacity(0.5),
+            ?.withValues(alpha: 0.5),
         foregroundColor: SurveyFlowTheme.of(context)
             .theme
             .textStyles
@@ -102,7 +102,7 @@ class SFButtonStyles {
         ),
         backgroundColor: SurveyFlowTheme.of(context).theme.colors.option,
         disabledBackgroundColor: SurveyFlowTheme.of(context).theme.colors.option
-            ?.withOpacity(0.5),
+            ?.withValues(alpha: 0.5),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(
             SurveyFlowTheme.of(context).theme.dimens.buttonBorderRadius,

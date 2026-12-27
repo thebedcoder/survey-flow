@@ -1,4 +1,4 @@
-library models;
+library;
 
 export 'button_navigation_condition.dart';
 export 'button_predicate.dart';

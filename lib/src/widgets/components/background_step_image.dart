@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:survey_flow/survey_flow.dart';
 
 class BackgroundStepImage extends StatelessWidget {
-  const BackgroundStepImage({Key? key, required this.image}) : super(key: key);
+  const BackgroundStepImage({super.key, required this.image});
 
   final StepImage image;
 

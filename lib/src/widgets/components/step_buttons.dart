@@ -3,13 +3,13 @@ import 'package:survey_flow/survey_flow.dart';
 
 class StepButtons extends StatelessWidget {
   const StepButtons({
-    Key? key,
+    super.key,
     required this.primaryButton,
     required this.onPressed,
     this.secondaryButton,
     this.stepValue,
     this.buttonsAlignment = ButtonsAlignment.vertical,
-  }) : super(key: key);
+  });
 
   final StepButton primaryButton;
   final StepButton? secondaryButton;

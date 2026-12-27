@@ -3,10 +3,10 @@ import 'package:survey_flow/survey_flow.dart';
 
 class SingleSelectStepWidget extends StatefulWidget {
   const SingleSelectStepWidget({
-    Key? key,
+    super.key,
     required this.step,
     required this.onSelected,
-  }) : super(key: key);
+  });
 
   final SingleSelectStep step;
   final ButtonPressedCallback onSelected;

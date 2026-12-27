@@ -3,10 +3,10 @@ import 'package:survey_flow/survey_flow.dart';
 
 class StepButtonsList extends StatelessWidget {
   const StepButtonsList({
-    Key? key,
+    super.key,
     required this.buttons,
     required this.onPressed,
-  }) : super(key: key);
+  });
 
   final List<StepButton> buttons;
   final ButtonPressedCallback onPressed;

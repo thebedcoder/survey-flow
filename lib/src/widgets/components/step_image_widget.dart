@@ -4,7 +4,7 @@ import 'package:lottie/lottie.dart';
 import 'package:survey_flow/survey_flow.dart';
 
 class StepImageWidget extends StatelessWidget {
-  const StepImageWidget({Key? key, required this.image}) : super(key: key);
+  const StepImageWidget({super.key, required this.image});
 
   final StepImage image;
 

@@ -3,7 +3,7 @@ import 'package:survey_flow/survey_flow.dart';
 
 class SurveyFlow extends StatefulWidget {
   const SurveyFlow({
-    Key? key,
+    super.key,
     required this.initialSteps,
     required this.onFinish,
     this.actionHandler,
@@ -11,7 +11,7 @@ class SurveyFlow extends StatefulWidget {
     this.themeData = const SurveyFlowThemeData(),
     this.backgroundImage,
     this.widgetHandler,
-  }) : super(key: key);
+  });
 
   final List<SurveyStep> initialSteps;
   final Map<String, CustomActionCallback>? actionHandler;

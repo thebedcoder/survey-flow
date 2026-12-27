@@ -3,10 +3,10 @@ import 'package:survey_flow/survey_flow.dart';
 
 class MultiSelectStepWidget extends StatefulWidget {
   const MultiSelectStepWidget({
-    Key? key,
+    super.key,
     required this.step,
     required this.onPressed,
-  }) : super(key: key);
+  });
 
   final MultiSelectStep step;
   final ButtonPressedCallback onPressed;

@@ -73,12 +73,12 @@ class MyApp extends StatelessWidget {
                 ],
             actionHandler: {
               'action:notificationsPermission': ([StepResult? result]) async {
-                print('REQUEST NOTIFICATION PERMISSION');
+                debugPrint('REQUEST NOTIFICATION PERMISSION');
                 await Future.delayed(Duration(seconds: 2));
                 return StepActions.next;
               },
               'action:showBottomSheetSurvey': ([StepResult? result]) async {
-                print('showBottomSheetSurvey');
+                debugPrint('showBottomSheetSurvey');
                 await _showModalSurvey(context);
                 return StepActions.next;
               },
@@ -95,7 +95,7 @@ class MyApp extends StatelessWidget {
                   return null;
                 },
             onSubmit: (results) async {
-              print('>>> SUBMIT $results');
+              debugPrint('>>> SUBMIT $results');
               await Future.delayed(const Duration(seconds: 3));
               return nextSteps ??
                   [
@@ -105,7 +105,7 @@ class MyApp extends StatelessWidget {
                   ];
             },
             onFinish: () {
-              print('>>> FINISHED');
+              debugPrint('>>> FINISHED');
             },
           );
         },
@@ -129,7 +129,7 @@ class MyApp extends StatelessWidget {
         Mocks.customStep,
       ],
       onSubmit: (results) async {
-        print('>>> MODAL SUBMIT $results');
+        debugPrint('>>> MODAL SUBMIT $results');
         await Future.delayed(const Duration(seconds: 3));
         return [
           // Mocks.informationStepWithLottie,
@@ -137,14 +137,14 @@ class MyApp extends StatelessWidget {
       },
       actionHandler: {
         'action:notificationsPermission': ([StepResult? result]) async {
-          print('REQUEST NOTIFICATION PERMISSION');
+          debugPrint('REQUEST NOTIFICATION PERMISSION');
           await Future.delayed(Duration(seconds: 2));
           return StepActions.next;
         },
       },
       onFinish: () {
         Navigator.of(context).pop();
-        print('>>> MODAL FINISHED');
+        debugPrint('>>> MODAL FINISHED');
       },
     );
   }
@@ -172,7 +172,7 @@ class MyApp extends StatelessWidget {
           fontWeight: FontWeight.w400,
           fontSize: 16.0,
           height: 20.0 / 16.0,
-          color: Colors.white.withOpacity(0.7),
+          color: Colors.white.withValues(alpha: 0.7),
         ),
         secondaryButton: const TextStyle(
           fontWeight: FontWeight.w400,
@@ -190,7 +190,7 @@ class MyApp extends StatelessWidget {
           fontWeight: FontWeight.w400,
           fontSize: 12.0,
           height: 1.0,
-          color: Colors.white.withOpacity(0.7),
+          color: Colors.white.withValues(alpha: 0.7),
         ),
         textField: const TextStyle(
           fontWeight: FontWeight.w400,
@@ -212,7 +212,7 @@ class MyApp extends StatelessWidget {
                       .textStyles
                       .description
                       .color
-                      ?.withOpacity(0.5),
+                      ?.withValues(alpha: 0.5),
                 ),
             contentPadding: EdgeInsets.symmetric(
               vertical: SurveyFlowTheme.of(context)
@@ -415,10 +415,10 @@ class CustomSurveyStep implements SurveyStep {
 
 class CustomStepWidget extends StatelessWidget {
   const CustomStepWidget({
-    Key? key,
+    super.key,
     required this.step,
     required this.onPressed,
-  }) : super(key: key);
+  });
 
   final CustomSurveyStep step;
   final ButtonPressedCallback onPressed;

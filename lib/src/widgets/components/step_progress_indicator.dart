@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:survey_flow/survey_flow.dart';
 
 class StepProgressIndicator extends StatelessWidget {
-  const StepProgressIndicator({Key? key}) : super(key: key);
+  const StepProgressIndicator({super.key});
 
   @override
   Widget build(BuildContext context) {

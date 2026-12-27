@@ -3,24 +3,23 @@ import 'package:survey_flow/survey_flow.dart';
 
 class SelectionOptionWidget extends StatelessWidget {
   const SelectionOptionWidget({
-    Key? key,
+    super.key,
     required this.option,
     required this.onSelected,
     this.selected = false,
     this.loading = false,
     this.multi = false,
     this.enabled = true,
-  }) : super(key: key);
+  });
 
   const SelectionOptionWidget.multi({
-    Key? key,
+    super.key,
     required this.option,
     required this.onSelected,
     this.selected = false,
     this.loading = false,
     this.enabled = true,
-  }) : multi = true,
-       super(key: key);
+  }) : multi = true;
 
   final SelectOption option;
   final Function(SelectOption option) onSelected;
@@ -35,7 +34,7 @@ class SelectionOptionWidget extends StatelessWidget {
       style:
           SurveyFlowTheme.of(context).theme.buttonStyles.selectOption ??
           SFButtonStyles.getSelectOptionDefault(context).copyWith(
-            backgroundColor: MaterialStateProperty.all(
+            backgroundColor: WidgetStateProperty.all(
               _getBackgroundColor(context),
             ),
           ),
@@ -90,7 +89,8 @@ class SelectionOptionWidget extends StatelessWidget {
 
   Color? _getBackgroundColor(BuildContext context) {
     if (!enabled && !selected) {
-      return SurveyFlowTheme.of(context).theme.colors.option?.withOpacity(0.5);
+      return SurveyFlowTheme.of(context).theme.colors.option
+          ?.withValues(alpha: 0.5);
     } else if (selected) {
       return _getSelectedColor(context);
     }
@@ -101,7 +101,7 @@ class SelectionOptionWidget extends StatelessWidget {
     if (!enabled && !selected) {
       return SurveyFlowTheme.of(context).theme.textStyles.option.copyWith(
         color: SurveyFlowTheme.of(context).theme.textStyles.option.color
-            ?.withOpacity(0.5),
+            ?.withValues(alpha: 0.5),
       );
     } else if (selected) {
       return SurveyFlowTheme.of(context).theme.textStyles.optionSelected;
@@ -118,7 +118,7 @@ class SelectionOptionWidget extends StatelessWidget {
                 .textStyles
                 .optionDescription
                 .color
-                ?.withOpacity(0.5),
+                ?.withValues(alpha: 0.5),
           );
     } else if (selected) {
       return SurveyFlowTheme.of(context)

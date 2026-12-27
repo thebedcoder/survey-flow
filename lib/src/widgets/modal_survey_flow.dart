@@ -17,7 +17,7 @@ Future<void> showModalSurveyFlow({
   return Navigator.of(context, rootNavigator: true).push(
     PageRouteBuilder(
       opaque: false,
-      pageBuilder: (_, __, ___) => _ModalSurveyFlow(
+      pageBuilder: (_, _, _) => _ModalSurveyFlow(
         initialSteps: initialSteps,
         onFinish: onFinish,
         onSubmit: onSubmit,
@@ -31,14 +31,13 @@ Future<void> showModalSurveyFlow({
 
 class _ModalSurveyFlow extends StatefulWidget {
   const _ModalSurveyFlow({
-    Key? key,
     required this.initialSteps,
     required this.onFinish,
     this.actionHandler,
     this.onSubmit,
     this.themeData = const SurveyFlowThemeData(),
     this.widgetHandler,
-  }) : super(key: key);
+  });
 
   final List<SurveyStep> initialSteps;
   final Map<String, CustomActionCallback>? actionHandler;

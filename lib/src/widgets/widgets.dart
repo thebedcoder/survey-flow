@@ -1,4 +1,4 @@
-library widgets;
+library;
 
 export 'components/background_step_image.dart';
 export 'components/selection_option_widget.dart';

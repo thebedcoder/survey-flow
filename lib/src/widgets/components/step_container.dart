@@ -2,8 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:survey_flow/survey_flow.dart';
 
 class StepContainer extends StatelessWidget {
-  const StepContainer({Key? key, required this.step, required this.child})
-    : super(key: key);
+  const StepContainer({super.key, required this.step, required this.child});
 
   final SurveyStep step;
   final Widget child;

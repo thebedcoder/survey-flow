@@ -8,10 +8,10 @@ const String _dateTimeFormat = 'd MMMM yyyy HH:mm';
 
 class DataRequestStepWidget extends StatefulWidget {
   const DataRequestStepWidget({
-    Key? key,
+    super.key,
     required this.step,
     required this.onPressed,
-  }) : super(key: key);
+  });
 
   final SurveyRequestStep step;
   final ButtonPressedCallback onPressed;
