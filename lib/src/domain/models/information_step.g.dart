@@ -23,10 +23,14 @@ InformationStep _$InformationStepFromJson(Map<String, dynamic> json) =>
       secondaryButton: json['secondaryButton'] == null
           ? null
           : StepButton.fromJson(
-              json['secondaryButton'] as Map<String, dynamic>),
-      buttonsAlignment: $enumDecodeNullable(
-              _$ButtonsAlignmentEnumMap, json['buttonsAlignment'],
-              unknownValue: ButtonsAlignment.vertical) ??
+              json['secondaryButton'] as Map<String, dynamic>,
+            ),
+      buttonsAlignment:
+          $enumDecodeNullable(
+            _$ButtonsAlignmentEnumMap,
+            json['buttonsAlignment'],
+            unknownValue: ButtonsAlignment.vertical,
+          ) ??
           ButtonsAlignment.vertical,
     );
 
