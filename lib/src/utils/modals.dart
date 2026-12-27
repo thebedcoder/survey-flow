@@ -1,8 +1,6 @@
-import 'dart:io';
-
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:survey_flow/src/utils/platform.dart';
 
 Future<DateTime?> showPlatformDatePicker(
   BuildContext context, {
@@ -17,14 +15,7 @@ Future<DateTime?> showPlatformDatePicker(
   firstDate = firstDate ?? DateTime(1900);
   lastDate = lastDate ?? DateTime(2100);
 
-  if (kIsWeb) {
-    return showDatePicker(
-      context: context,
-      initialDate: initialDate,
-      firstDate: firstDate,
-      lastDate: lastDate,
-    );
-  } else if (Platform.isIOS || Platform.isMacOS) {
+  if (usesCupertino) {
     return _showCupertinoModalDialog(
       context,
       CupertinoDatePicker(
@@ -55,12 +46,7 @@ Future<TimeOfDay?> showPlatformTimePicker(
 }) async {
   initialDate = initialDate ?? DateTime.now();
 
-  if (kIsWeb) {
-    return showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(initialDate),
-    );
-  } else if (Platform.isIOS || Platform.isMacOS) {
+  if (usesCupertino) {
     final DateTime? dateTime = await _showCupertinoModalDialog(
       context,
       CupertinoDatePicker(
@@ -92,30 +78,7 @@ Future<DateTime?> showPlatformDateAndTimePicker(
   firstDate = firstDate ?? DateTime(1900);
   lastDate = lastDate ?? DateTime(2100);
 
-  if (kIsWeb) {
-    final DateTime? date = await showDatePicker(
-      context: context,
-      initialDate: initialDate,
-      firstDate: firstDate,
-      lastDate: lastDate,
-    );
-    if (date != null && context.mounted) {
-      final TimeOfDay? time = await showTimePicker(
-        context: context,
-        initialTime: TimeOfDay.fromDateTime(date),
-      );
-      if (time != null) {
-        return DateTime(
-          date.year,
-          date.month,
-          date.day,
-          time.hour,
-          time.minute,
-        );
-      }
-    }
-    return null;
-  } else if (Platform.isIOS || Platform.isMacOS) {
+  if (usesCupertino) {
     await _showCupertinoModalDialog(
       context,
       CupertinoDatePicker(
