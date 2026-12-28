@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:survey_flow/src/utils/date_pattern.dart';
+import 'package:survey_flow/src/utils/default_text_colors.dart';
 import 'package:survey_flow/src/utils/fill_results.dart';
 import 'package:survey_flow/src/widgets/components/step_layout.dart';
+import 'package:survey_flow/src/widgets/components/survey_surface.dart';
 import 'package:survey_flow/survey_flow.dart';
 
 /// Shows a [SurveyRequestStep].
@@ -48,22 +50,29 @@ class _DataRequestStepWidgetState extends State<DataRequestStepWidget> {
                   : null,
               child: AbsorbPointer(
                 absorbing: isDatePicker,
-                child: TextField(
-                  style: SurveyFlowTheme.of(context).theme.textStyles.textField,
-                  enabled: !isLoading,
-                  decoration: _decoration(context),
-                  controller: _controller,
-                  keyboardType: textInputType,
-                  textAlign: SurveyFlowTheme.of(context)
-                      .theme
-                      .inputStyles
-                      .textAlign,
-                  onTapOutside: (_) {
-                    FocusScope.of(context).unfocus();
-                  },
-                  onChanged: (_) {
-                    setState(() {});
-                  },
+                child: SurveySurface.on(
+                  context,
+                  fill: fieldFill(context, _decoration(context)),
+                  builder: (context) => TextField(
+                    style: SurveyFlowTheme.of(context)
+                        .theme
+                        .textStyles
+                        .textField,
+                    enabled: !isLoading,
+                    decoration: _decoration(context),
+                    controller: _controller,
+                    keyboardType: textInputType,
+                    textAlign: SurveyFlowTheme.of(context)
+                        .theme
+                        .inputStyles
+                        .textAlign,
+                    onTapOutside: (_) {
+                      FocusScope.of(context).unfocus();
+                    },
+                    onChanged: (_) {
+                      setState(() {});
+                    },
+                  ),
                 ),
               ),
             ),

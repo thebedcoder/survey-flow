@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:survey_flow/src/utils/reduce_motion.dart';
+import 'package:survey_flow/src/widgets/components/survey_surface.dart';
 import 'package:survey_flow/survey_flow.dart';
 
 /// Shows a survey in a modal sheet, one sheet for each step.
@@ -83,6 +84,8 @@ class _ModalSurveyFlowState extends State<_ModalSurveyFlow> {
     final result = await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      // a tall sheet stays below the status bar
+      useSafeArea: true,
       sheetAnimationStyle: reducesMotion(context)
           ? AnimationStyle.noAnimation
           : null,
@@ -97,8 +100,9 @@ class _ModalSurveyFlowState extends State<_ModalSurveyFlow> {
         if (route?.isActive == true) {
           _sheetRoute = route;
         }
-        return SurveyFlowTheme(
-          theme: widget.themeData,
+        return SurveySurface(
+          data: widget.themeData,
+          background: _sheetColor(context),
           child: SurveyResults(
             results: results,
             steps: steps,
@@ -126,6 +130,18 @@ class _ModalSurveyFlowState extends State<_ModalSurveyFlow> {
     if (result == null && context.mounted) {
       Navigator.of(context).pop();
     }
+  }
+
+  // the same color as [showModalBottomSheet] uses
+  Color _sheetColor(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final Color color =
+        theme.bottomSheetTheme.modalBackgroundColor ??
+        theme.bottomSheetTheme.backgroundColor ??
+        (theme.useMaterial3
+            ? theme.colorScheme.surfaceContainerLow
+            : theme.canvasColor);
+    return Color.alphaBlend(color, theme.colorScheme.surface);
   }
 
   @override

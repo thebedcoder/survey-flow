@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:survey_flow/src/utils/default_text_colors.dart';
+import 'package:survey_flow/src/widgets/components/survey_surface.dart';
 import 'package:survey_flow/survey_flow.dart';
 
 /// Shows a [StepButton], and a progress indicator while its action runs.
@@ -45,7 +47,13 @@ class _StepButtonWidgetState extends State<StepButtonWidget> {
   Widget build(BuildContext context) {
     switch (stepButton.style) {
       case StepButtonStyle.elevated:
-        return _elevated(context);
+        return SurveySurface.on(
+          context,
+          fill: stepButton.type == StepButtonType.secondary
+              ? elevatedButtonBackground(context)
+              : null,
+          builder: _elevated,
+        );
       case StepButtonStyle.outlined:
         return _outlined(context);
       case StepButtonStyle.text:
