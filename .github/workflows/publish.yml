@@ -1,0 +1,69 @@
+name: Publish
+
+# Publishes survey_flow on pub.dev when a version tag is pushed. A GitHub release that makes a new tag
+# also pushes the tag, so it starts this workflow too.
+#
+# To release: merge the new version in pubspec.yaml and CHANGELOG.md, then make the tag or the release
+# `v<version>` on master.
+#
+# pub.dev accepts the package only from this repository and from a tag that agrees with the pattern
+# `v{{version}}`: https://pub.dev/packages/survey_flow/admin. No secret is necessary.
+#
+# On a pull request, the workflow makes the package archive but does not publish it.
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  pull_request:
+    paths:
+      - 'pubspec.yaml'
+      - '.pubignore'
+      - '.github/workflows/publish.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Compare the tag with the version
+        if: github.event_name == 'push'
+        run: |
+          version="$(sed -n 's/^version: *//p' pubspec.yaml)"
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but pubspec.yaml has version $version."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/master; then
+            echo "::error::The tag is not on the master branch."
+            exit 1
+          fi
+      - name: Find the version in the changelog
+        run: |
+          version="$(sed -n 's/^version: *//p' pubspec.yaml)"
+          if ! grep -qxF "## $version" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no section for $version."
+            exit 1
+          fi
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Analyze
+        run: dart analyze --fatal-infos lib test
+      - name: Test
+        run: flutter test
+
+  publish:
+    needs: check
+    permissions:
+      id-token: write # pub.dev uses this token to identify the repository
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1
+    with:
+      test-run: ${{ github.event_name != 'push' }}
