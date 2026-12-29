@@ -128,7 +128,8 @@ If the user closes the sheet, `onFinish` is not called.
 all results up to that point and returns more steps:
 
 - An empty list ends the survey, and `onFinish` is called.
-- A list with steps continues the survey with these steps. After them, `onSubmit` is called again.
+- A list with steps adds these steps to the end of the survey. After the last one, `onSubmit` is called
+  again.
 
 The button shows a progress indicator while `onSubmit` runs.
 
@@ -328,7 +329,7 @@ The predicates are `notEmpty()`, `lengthMoreThan(length)`, `matches(pattern)`, `
 ### Go to a different step
 
 The first `ButtonNavigationCondition` that is true selects the next step. If no condition is true, the
-survey goes to the step that follows:
+survey goes to the step that follows. The conditions have no effect when the survey ends:
 
 ```dart
 StepButton.next(
@@ -544,7 +545,29 @@ final List<SurveyStep> steps = [
 | `dateRequest` | `DateRequestStep` |
 
 The other keys have the same names as the Dart parameters. The default actions are `action:next`,
-`action:skip` and `action:submit`.
+`action:skip` and `action:submit`. An image has a `path` and a `type`, and a navigation condition has the
+`nextStepId`:
+
+```json
+{
+  "id": "welcome",
+  "stepType": "information",
+  "title": "Welcome",
+  "image": { "path": "assets/welcome.svg", "source": "local", "type": "svg", "width": 0.5 },
+  "primaryButton": {
+    "text": "Start",
+    "action": "action:next",
+    "navigationConditions": [{ "type": "nextStep", "nextStepId": "age" }]
+  }
+}
+```
+
+| Key | Values |
+|:--|:--|
+| `image.type` | `image` (default), `svg`, `lottie` |
+| `image.source` | `network` (default), `local` |
+| `predicate.type` | `notEmpty`, `lengthMoreThan`, `matches`, `equals`, `lessThan`, `moreThan` |
+| `navigationConditions[].type` | `nextStep` (default), and all types of `predicate` |
 
 For your own step, add a converter before you read the JSON:
 
@@ -558,7 +581,8 @@ stepsConverters['rating'] = (json) => RatingStep(
 ## Accessibility
 
 - Selected options are announced as selected, and the title of a step is a heading.
-- Long steps scroll, also with large text. The buttons stay visible.
+- Long steps scroll, also with large text. The buttons stay visible if there is
+  sufficient space.
 - With Reduce Motion, the next step appears at once and Lottie animations show their last frame.
 - Screen readers ignore the images of a step. If an image has a meaning, set its `semanticLabel`.
 
