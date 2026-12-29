@@ -116,6 +116,12 @@ String labelOf(Json step) {
   return title.isEmpty ? idOf(step) ?? 'Step without a title' : title;
 }
 
+/// The number in [text], or null. JSON has no infinity and no NaN.
+num? parseNumber(String text) {
+  final num? number = num.tryParse(text.trim());
+  return number != null && number.isFinite ? number : null;
+}
+
 /// The buttons or options that leave a step, as the package reads them.
 List<Json> exitsOf(Json step) {
   final Json? primary = asJson(step['primaryButton']);
@@ -173,18 +179,31 @@ void _addRequired(Json step) {
   }
 }
 
-/// Changes the type of a step. Fields that the new type does not have are removed.
+/// Changes the type of a step. Fields that the new type does not have or cannot read are removed.
 void changeStepType(Json step, String type) {
   step['stepType'] = type;
   final StepKind kind = kindOf(step);
   final Set<String>? keys = _keys[kind];
   if (keys != null) {
     step.removeWhere(
-      (key, _) => !_commonKeys.contains(key) && !keys.contains(key),
+      (key, value) =>
+          !_commonKeys.contains(key) &&
+          !(keys.contains(key) && _canRead(type, key, value)),
     );
   }
   if (!(answerTypes[kind]?.contains(step['type']) ?? true)) {
     step.remove('type');
   }
   _addRequired(step);
+}
+
+/// A custom step can use the same key for a value of a different type.
+bool _canRead(String type, String key, Object? value) {
+  try {
+    const SurveyStepConverter().fromJson({...newStep(type, ''), key: value});
+    return true;
+  } catch (_) {
+    // the package throws a TypeError or an ArgumentError here
+    return false;
+  }
 }

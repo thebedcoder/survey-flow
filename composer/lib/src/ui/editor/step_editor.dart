@@ -50,8 +50,7 @@ class StepEditor extends StatelessWidget {
             _button(step, kind, 'primaryButton', 'Main button'),
           if (kind == StepKind.information || answerTypes.containsKey(kind))
             ..._secondButton(step, kind),
-          if (kind == StepKind.custom)
-            RawStepEditor(key: ValueKey(document.json), document: document),
+          if (kind == StepKind.custom) RawStepEditor(document: document),
           _image(step, 'backgroundImage', 'Background image'),
         ],
       ),
@@ -134,6 +133,10 @@ class StepEditor extends StatelessWidget {
             json: step,
             name: 'type',
             label: 'Answer type',
+            // the package needs the type in a "request" step
+            defaultValue: step['stepType'] == 'request'
+                ? null
+                : answerTypes[kind]!.first,
             values: {
               for (final type in answerTypes[kind]!)
                 type: _answerTypeNames[type]!,

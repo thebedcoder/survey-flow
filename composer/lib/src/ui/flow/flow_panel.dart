@@ -88,14 +88,15 @@ class _FlowPanelState extends State<FlowPanel> {
       );
 
   Widget _map(BuildContext context, List<Json> steps) {
-    final FlowLayout layout = FlowLayout(
-      steps,
-      _document.flow,
-      max(1, MediaQuery.textScalerOf(context).scale(1)),
-    );
     final ColorScheme colors = Theme.of(context).colorScheme;
     return LayoutBuilder(
       builder: (context, constraints) {
+        final FlowLayout layout = FlowLayout(
+          steps,
+          _document.flow,
+          max(1, MediaQuery.textScalerOf(context).scale(1)),
+          constraints.maxWidth,
+        );
         final double cardWidth =
             constraints.maxWidth - _padding * 2 - layout.gutter;
         return SingleChildScrollView(

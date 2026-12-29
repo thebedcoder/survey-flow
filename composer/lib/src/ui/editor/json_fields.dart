@@ -5,7 +5,7 @@ import 'package:survey_composer/src/model/survey_document.dart';
 /// A text or number field for one key of a JSON object.
 ///
 /// An empty field removes the key, so that the exported JSON has no empty values.
-class JsonTextField extends StatelessWidget {
+class JsonTextField extends StatefulWidget {
   const JsonTextField({
     super.key,
     required this.document,
@@ -32,27 +32,51 @@ class JsonTextField extends StatelessWidget {
   final int maxLines;
 
   @override
+  State<JsonTextField> createState() => _JsonTextFieldState();
+}
+
+class _JsonTextFieldState extends State<JsonTextField> {
+  /// The first value. An option can have a number or a boolean as its value.
+  late Object? _original = json[name];
+
+  Json get json => widget.json;
+
+  String get name => widget.name;
+
+  bool get isNumber => widget.isNumber;
+
+  @override
+  void didUpdateWidget(JsonTextField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.json, json) ||
+        oldWidget.name != name ||
+        oldWidget.isNumber != isNumber) {
+      _original = json[name];
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return TextFormField(
       // undo makes new JSON objects, and then the field shows the value again
       key: ValueKey((identityHashCode(json), name, isNumber)),
       initialValue: '${json[name] ?? ''}',
       minLines: 1,
-      maxLines: maxLines,
+      maxLines: widget.maxLines,
       keyboardType: isNumber
           ? const TextInputType.numberWithOptions(decimal: true, signed: true)
           : null,
       decoration: InputDecoration(
-        labelText: label,
-        helperText: helper,
-        hintText: hint,
+        labelText: widget.label,
+        helperText: widget.helper,
+        hintText: widget.hint,
       ),
       autovalidateMode: AutovalidateMode.onUserInteraction,
       validator: (text) =>
-          isNumber && text!.trim().isNotEmpty && num.tryParse(text) == null
+          isNumber && text!.trim().isNotEmpty && parseNumber(text) == null
           ? 'Write a number'
           : null,
-      onChanged: (text) => document.edit(
+      onChanged: (text) => widget.document.edit(
         () => _write(text),
         field: '${identityHashCode(json)} $name',
       ),
@@ -60,13 +84,19 @@ class JsonTextField extends StatelessWidget {
   }
 
   void _write(String text) {
-    final Object? value = isNumber ? num.tryParse(text.trim()) : text;
-    if (value == null || (value == '' && !required)) {
+    final Object? value = isNumber ? parseNumber(text) : _sameType(text);
+    if (value == null || (value == '' && !widget.required)) {
       json.remove(name);
     } else {
       json[name] = value;
     }
   }
+
+  Object _sameType(String text) => switch (_original) {
+    num() => parseNumber(text) ?? text,
+    bool() => bool.tryParse(text) ?? text,
+    _ => text,
+  };
 }
 
 /// A menu with fixed values for one key of a JSON object.

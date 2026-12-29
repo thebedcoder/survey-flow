@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:survey_composer/src/model/conditions.dart';
 import 'package:survey_composer/src/model/step_json.dart';
 import 'package:survey_composer/src/model/survey_document.dart';
+import 'package:survey_composer/src/ui/undo_keys.dart';
 import 'package:survey_composer/src/ui/colors.dart';
 import 'package:survey_composer/src/ui/preview/preview_answers.dart';
 import 'package:survey_composer/src/ui/preview/start_page_bucket.dart';
@@ -51,7 +53,9 @@ class _SurveyPreviewState extends State<SurveyPreview> {
   }
 
   void _onDocumentChanged() {
-    if (_json != _document.json || _shownPage != _document.selected) {
+    if (_answers != null ||
+        _json != _document.json ||
+        _shownPage != _document.selected) {
       setState(() => _start(_document.selected));
     }
   }
@@ -64,7 +68,7 @@ class _SurveyPreviewState extends State<SurveyPreview> {
     _answers = null;
     _steps = [
       for (final Json step in _document.steps)
-        const SurveyStepConverter().fromJson(step),
+        const SurveyStepConverter().fromJson(withoutBrokenRules(step)),
     ];
   }
 
@@ -128,7 +132,7 @@ class _SurveyPreviewState extends State<SurveyPreview> {
               brightness: _dark ? Brightness.dark : Brightness.light,
             ),
             child: _answers == null
-                ? _survey()
+                ? TextUndo(child: _survey())
                 : PreviewAnswers(answers: _answers!),
           ),
         ),
@@ -172,14 +176,31 @@ class _SurveyPreviewState extends State<SurveyPreview> {
     }
     final Json json = _document.steps[_steps.indexOf(step)];
     return InformationStepWidget(
-      step: InformationStep(
-        title: step.title,
-        description:
+      step: InformationStep.fromJson({
+        ..._buttonsOf(json),
+        'title': step.title,
+        'description':
             'This is a "${json['stepType']}" step. Your app shows its own widget here.',
-        backgroundImage: step.backgroundImage,
-      ),
+        'backgroundImage': json['backgroundImage'],
+      }),
       onPressed: onPressed,
     );
+  }
+
+  /// The buttons of a custom step, if the package can read them.
+  Json _buttonsOf(Json step) {
+    final Json rules = withoutBrokenRules(step);
+    final Json buttons = {
+      for (final String name in ['primaryButton', 'secondaryButton'])
+        name: rules[name],
+    };
+    try {
+      InformationStep.fromJson({...buttons, 'title': ''});
+      return buttons;
+    } catch (_) {
+      // a custom step can use these names for other values
+      return {};
+    }
   }
 
   /// Selects the step that the user went to in the preview.

@@ -57,7 +57,7 @@ FlowExit _exit(List<Json> steps, int index, Json exit) {
     final int target = steps.indexWhere((step) => idOf(step) == stepId);
     rules.add(
       FlowRule(
-        text: describeCondition(condition),
+        text: describeCondition(condition, kindOf(steps[index])),
         stepId: stepId,
         target: target < 0 ? null : target,
       ),

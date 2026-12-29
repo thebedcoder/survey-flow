@@ -117,10 +117,7 @@ class ImageEditor extends StatelessWidget {
       image.remove('position');
       return;
     }
-    final Json position = image.putIfAbsent(
-      'position',
-      () => <String, dynamic>{},
-    );
+    final Json position = image['position'] ??= <String, dynamic>{};
     if (value == 'fill') {
       position['fill'] = true;
     } else {

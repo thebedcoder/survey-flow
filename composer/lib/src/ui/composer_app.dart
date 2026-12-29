@@ -1,3 +1,4 @@
+import 'package:survey_composer/src/ui/undo_keys.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:survey_composer/src/model/survey_document.dart';
 import 'package:survey_composer/src/ui/colors.dart';
@@ -15,6 +16,11 @@ class ComposerApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: _theme(Brightness.light),
       darkTheme: _theme(Brightness.dark),
+      // above the navigator, so that the keys work wherever the focus is
+      builder: (context, child) => CallbackShortcuts(
+        bindings: undoKeys(undo: document.undo, redo: document.redo),
+        child: child!,
+      ),
       home: ComposerPage(document: document),
     );
   }

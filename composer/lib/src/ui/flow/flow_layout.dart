@@ -10,6 +10,9 @@ const double cardGap = 28;
 const double _laneWidth = 12;
 const double _firstLane = 18;
 
+/// The largest part of the width that the lines can use.
+const double _maxGutter = 0.35;
+
 /// One line of a step card.
 class FlowRow {
   const FlowRow({this.label, this.condition, this.destination, this.target});
@@ -36,20 +39,20 @@ class FlowEdge {
   final int to;
   final double startY;
   final double endY;
-  int lane = 0;
 
-  double get _top => min(startY, endY);
-
-  double get _bottom => max(startY, endY);
-
-  double get offset => _firstLane + lane * _laneWidth;
+  /// The distance of the vertical part from the cards.
+  double offset = _firstLane;
 }
 
 /// The positions of the cards and lines. The height of a card depends only on its rows, so the
 /// lines do not need a second layout.
 class FlowLayout {
-  FlowLayout(List<Json> steps, List<List<FlowExit>> flow, this.scale)
-    : rows = [
+  FlowLayout(
+    List<Json> steps,
+    List<List<FlowExit>> flow,
+    this.scale,
+    double maxWidth,
+  ) : rows = [
         for (final (int i, Json step) in steps.indexed)
           [
             // the options of a multi select step do not leave the step
@@ -78,7 +81,7 @@ class FlowLayout {
         }
       }
     }
-    _setLanes();
+    _setLanes(maxWidth * _maxGutter);
   }
 
   /// The text scale of the user.
@@ -95,24 +98,47 @@ class FlowLayout {
       ? 0
       : edges.map((edge) => edge.offset).reduce(max) + _laneWidth;
 
-  /// Gives a short line a lane near the cards, and lines that overlap different lanes.
-  void _setLanes() {
-    final List<FlowEdge> sorted = [...edges]
-      ..sort((a, b) => (a._bottom - a._top).compareTo(b._bottom - b._top));
-    final List<FlowEdge> placed = [];
-    for (final FlowEdge edge in sorted) {
-      bool isTaken(int lane) => placed.any(
-        (other) =>
-            other.lane == lane &&
-            other._top <= edge._bottom &&
-            edge._top <= other._bottom,
-      );
-      while (isTaken(edge.lane)) {
-        edge.lane++;
+  /// Lines to the same step share a lane. Short lines get a lane near the cards.
+  void _setLanes(double maxGutter) {
+    final Map<int, _Lane> lanes = {};
+    for (final FlowEdge edge in edges) {
+      lanes.putIfAbsent(edge.to, () => _Lane(edge.endY)).include(edge.startY);
+    }
+    final List<_Lane> placed = [];
+    for (final _Lane lane in [
+      ...lanes.values,
+    ]..sort((a, b) => a.length.compareTo(b.length))) {
+      while (placed.any(lane.isOnTopOf)) {
+        lane.index++;
       }
-      placed.add(edge);
+      placed.add(lane);
+    }
+    final int last = placed.fold(0, (value, lane) => max(value, lane.index));
+    final double space = maxGutter - _firstLane - _laneWidth;
+    final double width = min(_laneWidth, max(0, space) / max(1, last));
+    for (final FlowEdge edge in edges) {
+      edge.offset = _firstLane + lanes[edge.to]!.index * width;
     }
   }
+}
+
+/// The vertical part of all lines to one step.
+class _Lane {
+  _Lane(double y) : top = y, bottom = y;
+
+  double top;
+  double bottom;
+  int index = 0;
+
+  double get length => bottom - top;
+
+  void include(double y) {
+    top = min(top, y);
+    bottom = max(bottom, y);
+  }
+
+  bool isOnTopOf(_Lane other) =>
+      index == other.index && top <= other.bottom && other.top <= bottom;
 }
 
 List<FlowRow> _rows(List<FlowExit> exits, List<String> titles) => [

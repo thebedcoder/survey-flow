@@ -15,7 +15,7 @@ const Map<String, String> _actions = {
 };
 
 /// The action of a button or an option, and the step that comes after it.
-class ExitEditor extends StatelessWidget {
+class ExitEditor extends StatefulWidget {
   const ExitEditor({
     super.key,
     required this.document,
@@ -26,6 +26,33 @@ class ExitEditor extends StatelessWidget {
   final SurveyDocument document;
   final Json exit;
   final StepKind kind;
+
+  @override
+  State<ExitEditor> createState() => _ExitEditorState();
+}
+
+class _ExitEditorState extends State<ExitEditor> {
+  /// Stays true while the user writes a key that starts with the name of a known action.
+  late bool _isCustom = _hasCustomAction;
+
+  SurveyDocument get document => widget.document;
+
+  Json get exit => widget.exit;
+
+  StepKind get kind => widget.kind;
+
+  String get _action => '${exit['action'] ?? StepActions.next}';
+
+  bool get _hasCustomAction =>
+      _action == _custom || !_actions.containsKey(_action);
+
+  @override
+  void didUpdateWidget(ExitEditor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.exit, exit)) {
+      _isCustom = _hasCustomAction;
+    }
+  }
 
   List<Json> get _conditions => asJsonList(exit['navigationConditions']);
 
@@ -42,25 +69,20 @@ class ExitEditor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String action = '${exit['action'] ?? StepActions.next}';
-    final bool isCustom = !_actions.containsKey(action);
     return FieldColumn(
       children: [
         FieldRow(
           children: [
             Dropdown(
               label: 'Action',
-              value: isCustom ? _custom : action,
+              value: _isCustom ? _custom : _action,
               values: _actions,
-              onChanged: (value) => document.edit(
-                () =>
-                    exit['action'] = value == _custom ? 'action:custom' : value,
-              ),
+              onChanged: _setAction,
             ),
             if (!_ends && _isSimple) _target(),
           ],
         ),
-        if (isCustom)
+        if (_isCustom)
           JsonTextField(
             document: document,
             json: exit,
@@ -75,6 +97,14 @@ class ExitEditor extends StatelessWidget {
           ..._rules(context),
       ],
     );
+  }
+
+  void _setAction(String value) {
+    if (value == _custom && _isCustom) {
+      return;
+    }
+    _isCustom = value == _custom;
+    document.edit(() => exit['action'] = _isCustom ? 'action:custom' : value);
   }
 
   Widget _target() => Dropdown(
@@ -152,10 +182,8 @@ class ExitEditor extends StatelessWidget {
   }
 
   void _addRule() => document.edit(() {
-    final List<dynamic> conditions = exit.putIfAbsent(
-      'navigationConditions',
-      () => <dynamic>[],
-    );
+    final List<dynamic> conditions = exit['navigationConditions'] ??=
+        <dynamic>[];
     conditions.add(<String, dynamic>{
       'type': 'notEmpty',
       'nextStepId': _stepNames.keys.last,
@@ -200,7 +228,13 @@ class ConditionFields extends StatelessWidget {
             for (final name in conditionNames.entries)
               if (usefulConditions(kind).contains(name.key) &&
                   (canBeAlways || name.key != 'nextStep'))
-                name.key: name.value,
+                // the package reads the number 0 as empty in a condition
+                name.key:
+                    name.key == 'notEmpty' &&
+                        kind == StepKind.number &&
+                        canBeAlways
+                    ? 'Has an answer that is not 0'
+                    : name.value,
           },
           onChanged: _setType,
         ),
@@ -212,7 +246,10 @@ class ConditionFields extends StatelessWidget {
             label: type == 'matches' ? 'Regular expression' : 'Value',
             isNumber: needsNumber(type, kind),
             helper: type == 'matches' && kind == StepKind.date
-                ? 'The answer is a text such as 2026-05-30T00:00:00.000.'
+                // a condition gets the answer, and a predicate the text in the field
+                ? canBeAlways
+                      ? 'The answer is a text such as 2026-05-30T00:00:00.000.'
+                      : 'It compares the text in the field, such as 30 May 2026.'
                 : null,
           ),
       ],
@@ -226,7 +263,7 @@ class ConditionFields extends StatelessWidget {
       condition.remove('value');
     } else if (value != null) {
       final Object? converted = needsNumber(type, kind)
-          ? num.tryParse('$value')
+          ? parseNumber('$value')
           : '$value';
       if (converted == null) {
         condition.remove('value');

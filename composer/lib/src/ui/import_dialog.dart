@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:survey_composer/src/browser/browser.dart';
 import 'package:survey_composer/src/model/survey_document.dart';
+import 'package:survey_composer/src/ui/undo_keys.dart';
 
 /// Asks for the JSON of a survey. Returns the steps, or null when the user cancels.
 class ImportDialog extends StatefulWidget {
@@ -26,18 +27,20 @@ class _ImportDialogState extends State<ImportDialog> {
       title: const Text('Import JSON'),
       content: SizedBox(
         width: 560,
-        child: TextField(
-          controller: _controller,
-          autofocus: true,
-          minLines: 12,
-          maxLines: 12,
-          style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
-          decoration: InputDecoration(
-            labelText: 'JSON of the survey',
-            alignLabelWithHint: true,
-            helperText:
-                'It replaces the survey in the composer. You can undo this.',
-            errorText: _error,
+        child: TextUndo(
+          child: TextField(
+            controller: _controller,
+            autofocus: true,
+            minLines: 12,
+            maxLines: 12,
+            style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+            decoration: InputDecoration(
+              labelText: 'JSON of the survey',
+              alignLabelWithHint: true,
+              helperText:
+                  'It replaces the survey in the composer. You can undo this.',
+              errorText: _error,
+            ),
           ),
         ),
       ),

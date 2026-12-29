@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:survey_composer/src/model/step_json.dart';
 import 'package:survey_composer/src/model/survey_document.dart';
+import 'package:survey_composer/src/ui/undo_keys.dart';
 
 /// The id of the selected step. It changes when the user leaves the field, because the
 /// conditions that use the id change with it.
@@ -34,14 +35,16 @@ class _StepIdFieldState extends State<StepIdField> {
           _save();
         }
       },
-      child: TextField(
-        controller: _controller,
-        decoration: InputDecoration(
-          labelText: 'ID',
-          helperText: 'The name of the answer in the results',
-          errorText: _error,
+      child: TextUndo(
+        child: TextField(
+          controller: _controller,
+          decoration: InputDecoration(
+            labelText: 'ID',
+            helperText: 'The name of the answer in the results',
+            errorText: _error,
+          ),
+          onSubmitted: (_) => _save(),
         ),
-        onSubmitted: (_) => _save(),
       ),
     );
   }

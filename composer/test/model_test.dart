@@ -51,6 +51,25 @@ void main() {
         );
       });
     }
+
+    test(
+      'fields of a custom step that the new type cannot read are removed',
+      () {
+        final Json step = {
+          'id': 'a',
+          'stepType': 'rating',
+          'title': 'Rate us',
+          'options': ['good', 'bad'],
+          'primaryButton': {'text': 'Send', 'action': 'action:next'},
+        };
+
+        changeStepType(step, 'multiSelect');
+
+        checkStep(step, 'The step');
+        expect(step['options'], [newOption(1), newOption(2)]);
+        expect(step['primaryButton']['text'], 'Send');
+      },
+    );
   });
 
   group('flow', () {
@@ -70,6 +89,18 @@ void main() {
       expect(flow[0].single.fallback, FlowFallback.next);
       expect(flow[2].single.rules, isEmpty);
       expect(flow[2].single.fallback, FlowFallback.end);
+    });
+
+    test('the answer 0 does not count as an answer in a condition', () {
+      final flow = buildFlow([
+        _number('a', [
+          {'type': 'notEmpty', 'nextStepId': 'c'},
+        ]),
+        newStep('information', 'b'),
+        newStep('information', 'c'),
+      ]);
+
+      expect(flow[0].single.rules.single.text, 'if answered, not 0');
     });
 
     test('a step behind an "always" condition has no path', () {
@@ -260,6 +291,10 @@ void main() {
       (
         '[{"stepType":"information","title":"A","primaryButton":{"text":"B"}}]',
         'Step 1 (A) has a field that is missing',
+      ),
+      (
+        '[{"stepType":"rating","title":"A","stars":1e999}]',
+        'Step 1 (A) has a number that is too large',
       ),
     ]) {
       test('refuses $json', () {

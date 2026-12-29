@@ -38,11 +38,14 @@ class SurveyDocument extends ChangeNotifier {
   bool get canRedo => _redo.isNotEmpty;
 
   void select(int index) {
-    if (index == _selected || index < 0 || index >= _steps.length) {
+    if (index < 0 || index >= _steps.length) {
       return;
     }
-    _selected = index;
-    _lastField = null;
+    if (index != _selected) {
+      _selected = index;
+      _lastField = null;
+    }
+    // the preview also shows a step again that is already selected
     notifyListeners();
   }
 
@@ -229,6 +232,14 @@ Json checkStep(Object? value, String name) {
       '$name (${value['title']}) has a field that is missing or has the wrong '
       'type. A button needs "text" and "action", an option needs "text", an '
       'image needs "path", and a condition needs "nextStepId".',
+    );
+  }
+  try {
+    jsonEncode(value);
+  } on JsonUnsupportedObjectError {
+    // jsonDecode reads 1e999 as infinity, and JSON has no infinity
+    throw FormatException(
+      '$name (${value['title']}) has a number that is too large.',
     );
   }
   return value;

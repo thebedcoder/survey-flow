@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:survey_composer/src/model/step_json.dart';
 
 /// The types of `navigationConditions` and `predicate`, with the names that the composer shows.
@@ -39,10 +41,11 @@ bool needsNumber(String type, StepKind kind) =>
     (type == 'equals' && kind == StepKind.number);
 
 /// Text for a condition in the flow view, for example `if > 55`.
-String describeCondition(Json condition) {
+String describeCondition(Json condition, StepKind kind) {
   final Object value = condition['value'] ?? '?';
   return switch (conditionType(condition)) {
     'nextStep' => 'always',
+    'notEmpty' when kind == StepKind.number => 'if answered, not 0',
     'notEmpty' => 'if answered',
     'equals' => 'if = $value',
     'moreThan' => 'if > $value',
@@ -77,4 +80,25 @@ String? conditionValueProblem(Json condition, StepKind kind) {
     }
   }
   return null;
+}
+
+/// A copy of [step] without the rules that make the package throw, for example a pattern that
+/// the user has not finished.
+Json withoutBrokenRules(Json step) {
+  final Json copy = jsonDecode(jsonEncode(step));
+  final StepKind kind = kindOf(copy);
+  bool isBroken(Object? rule) =>
+      rule is Json &&
+      // the package can compare all values with "equals"
+      conditionType(rule) != 'equals' &&
+      conditionValueProblem(rule, kind) != null;
+  for (final Json exit in exitsOf(copy)) {
+    if (isBroken(exit['predicate'])) {
+      exit.remove('predicate');
+    }
+    if (exit['navigationConditions'] case final List<dynamic> conditions) {
+      conditions.removeWhere(isBroken);
+    }
+  }
+  return copy;
 }

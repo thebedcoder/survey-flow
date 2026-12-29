@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:survey_composer/src/model/sample_survey.dart';
 import 'package:survey_composer/src/model/step_json.dart';
@@ -18,33 +17,16 @@ class ComposerPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CallbackShortcuts(
-      bindings: {
-        for (final bool mac in [true, false]) ...{
-          SingleActivator(LogicalKeyboardKey.keyZ, meta: mac, control: !mac):
-              document.undo,
-          SingleActivator(
-            LogicalKeyboardKey.keyZ,
-            meta: mac,
-            control: !mac,
-            shift: true,
-          ): document.redo,
-        },
+    return ListenableBuilder(
+      listenable: document,
+      builder: (context, _) {
+        final Widget flow = FlowPanel(document: document);
+        final Widget editor = StepEditor(document: document);
+        final Widget output = OutputPanel(document: document);
+        return MediaQuery.sizeOf(context).width >= _wideLayout
+            ? _wide(context, flow, editor, output)
+            : _tabs(context, flow, editor, output);
       },
-      child: Focus(
-        autofocus: true,
-        child: ListenableBuilder(
-          listenable: document,
-          builder: (context, _) {
-            final Widget flow = FlowPanel(document: document);
-            final Widget editor = StepEditor(document: document);
-            final Widget output = OutputPanel(document: document);
-            return MediaQuery.sizeOf(context).width >= _wideLayout
-                ? _wide(context, flow, editor, output)
-                : _tabs(context, flow, editor, output);
-          },
-        ),
-      ),
     );
   }
 
