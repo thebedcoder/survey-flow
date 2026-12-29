@@ -1,2 +1,14 @@
-example/
-doc/
+# This file replaces .gitignore for the package archive.
+build/
+pubspec.lock
+
+# The example is for the Example tab on pub.dev. Its platform projects are only in the repository.
+example/android/
+example/ios/
+example/web/
+
+# pub.dev needs only the files that pubspec.yaml lists under `screenshots`.
+doc/*
+!doc/overview.png
+!doc/fullscreen.gif
+!doc/bottomsheet.gif

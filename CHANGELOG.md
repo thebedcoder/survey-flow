@@ -1,3 +1,9 @@
+## 2.0.1
+
+* New README, with examples that agree with version 2, and new screenshots
+* The example is part of the package, so pub.dev shows it
+* No changes in the code
+
 ## 2.0.0
 
 * **Breaking:** needs Flutter 3.47 and Dart 3.13 or later
