@@ -1,588 +1,575 @@
-# Survey flow for Flutter
+# survey_flow
 
-![License: MIT](https://img.shields.io/badge/Licence-MIT-success.svg)
+[![pub package](https://img.shields.io/pub/v/survey_flow.svg)](https://pub.dev/packages/survey_flow)
+[![CI](https://github.com/thebedcoder/survey-flow/actions/workflows/ci.yml/badge.svg)](https://github.com/thebedcoder/survey-flow/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-success.svg)](https://github.com/thebedcoder/survey-flow/blob/master/LICENSE)
 
-Survey Flow is a Flutter package that provides a framework for creating surveys or quizzes within your app. It allows you to easily define a survey's structure and customize its appearance, and it includes a range of pre-built widgets to help you display questions and collect user responses.
+Onboarding flows, surveys and quizzes for Flutter. Write the steps in Dart or load them from JSON, show
+them full-screen or in a modal sheet, and get the answers in one callback.
 
-Inspired by [survey_kit](https://pub.dev/packages/survey_kit).
+![Four screens of a survey: a welcome step, a question, the same question in a modal sheet, and a custom theme](https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/overview.png)
 
-## Example
+## Features
 
-###### Custom design + bottom sheet
+- **Ready-made steps**: information, single select, multi select, number, text, date and time.
+- **Two layouts**: a full-screen page or a modal sheet, with the same steps.
+- **Branching**: an answer can select the next step, and `onSubmit` can add more steps.
+- **Validation**: a button stays disabled until the answer is correct.
+- **JSON**: change the survey from your server or Firebase Remote Config, without an app update.
+- **Answers in texts**: `Thank you, {name}` shows the answer of the step `name`.
+- **Your own design**: colors, sizes, text styles, button styles, and your own step widgets.
+- **Accessible**: labels for screen readers, large text and Reduce Motion.
+- **All platforms**: Android, iOS, web, macOS, Windows and Linux.
 
-<p align="center">
-<img src="https://github.com/thebedcoder/survey-flow/raw/master/doc/fullscreen.gif" width="350"></img>
-<img src="https://github.com/thebedcoder/survey-flow/raw/master/doc/bottomsheet.gif" width="350"></img>
-</p>
+| Full-screen | Modal sheet |
+|:---:|:---:|
+| <img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/fullscreen.gif" width="280" alt="A full-screen survey from the welcome step to the date step"> | <img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/bottomsheet.gif" width="280" alt="The same survey in a modal sheet"> |
 
+## Contents
 
-## Installation
+- [Install](#install)
+- [Quick start](#quick-start)
+- [Results](#results)
+- [Steps](#steps)
+- [Buttons and actions](#buttons-and-actions)
+- [Images](#images)
+- [Theme](#theme)
+- [Custom steps](#custom-steps)
+- [Steps from JSON](#steps-from-json)
+- [Accessibility](#accessibility)
 
-To use Survey Flow in your Flutter app, add it to your `pubspec.yaml` file:
+## Install
 
-```yaml
-dependencies:
-  survey_flow: ^latest_version
+```shell
+flutter pub add survey_flow
 ```
-Then, run `flutter pub get` to download the package.
 
 Version 2 needs Flutter 3.47 or later. Your app must import Material widgets from
 `package:material_ui/material_ui.dart`, not from the deprecated `package:flutter/material.dart`. To
-change the imports, run `dart fix --apply --code=migrate_design_widgets`.
+change the imports, run:
 
-# Usage
+```shell
+flutter pub add material_ui
+dart fix --apply --code=migrate_design_widgets
+```
 
-To use Survey Flow, import the package in your Dart code:
+If you see the error `No MaterialLocalizations found`, the `MaterialApp` of your app still comes from
+`package:flutter/material.dart`.
+
+## Quick start
+
+Make a list of steps and give it to `SurveyFlow`:
+
 ```dart
+import 'package:material_ui/material_ui.dart';
 import 'package:survey_flow/survey_flow.dart';
-```
 
-## Creating a Survey
-To create a survey, use the one of the `SurveyStep` classes or create your own:
-
-```dart
-final List<SurveyStep> steps = [
-   InformationStep(
-      title: 'Information title',
-      description: 'Bla bla bla description for this step',
-      image: StepImage.svg(
-         'https://www.svgrepo.com/show/24762/round-done-button.svg',
-         source: StepImageSource.network,
-         width: 0.3,
-      ),
-      primaryButton: StepButton(
-         action: 'action:notificationsPermission',
-         text: 'Next',
-      ),
-   ),
+const List<SurveyStep> steps = [
+  InformationStep(
+    title: 'Welcome',
+    description: 'Answer a few questions and we will set up your plan.',
+    primaryButton: StepButton.next(text: 'Start'),
+  ),
+  SingleSelectStep(
+    id: 'goal',
+    title: 'What is your main goal?',
+    options: [
+      SelectOption(text: 'Sleep better', value: 'sleep'),
+      SelectOption(text: 'Move more', value: 'move'),
+    ],
+  ),
+  TextRequestStep(
+    id: 'name',
+    title: 'What is your name?',
+    hint: 'Your name',
+    primaryButton: StepButton.next(predicate: ButtonPredicate.notEmpty()),
+  ),
 ];
-```
 
-Predefined step types and components documentation you can find below.
-More examples you can find in this [Example repository](https://github.com/thebedcoder/survey-flow/tree/master/example).
+class OnboardingPage extends StatelessWidget {
+  const OnboardingPage({super.key});
 
-## Displaying a Survey
-To display a survey, use the `SurveyFlow` widget:
-
-```dart
-class MySurveyScreen extends StatefulWidget {
-   @override
-   _MySurveyScreenState createState() => _MySurveyScreenState();
-}
-
-class _MySurveyScreenState extends State<MySurveyScreen> {
-   final List<SurveyStep> survey = // create your survey here
-
-   @override
-   Widget build(BuildContext context) {
-      return Scaffold(
-         appBar: AppBar(title: Text('My Survey')),
-         body: SurveyFlow(
-            initialSteps: survey,
-            onSubmit: (results) {
-               // handle the survey results here
-            },
-            onFinish: () {
-               // handle the survey finished here
-            },
-         ),
-      );
-   }
+  @override
+  Widget build(BuildContext context) {
+    return SurveyFlow(
+      initialSteps: steps,
+      onSubmit: (results) async {
+        for (final result in results) {
+          debugPrint('${result.stepId}: ${result.value}');
+        }
+        return []; // no more steps
+      },
+      onFinish: () => Navigator.of(context).pop(),
+    );
+  }
 }
 ```
-In this example, we've created a screen that displays a `SurveyFlow` widget with our `SurveyStep`s, an `onSubmit` callback that will be called when user submits the last step or some step has a `submit` action (you can find how actions works in the documentation below) and `onFinish` callback that will be called when the user completes the survey.
 
-## Displaying a modal Survey
-To display a modal survey, use the `showModalSurveyFlow` function:
+`SurveyFlow` is a full page with its own `Scaffold`.
+
+### In a modal sheet
+
+`showModalSurveyFlow` has the same parameters, but no `backgroundImage`. Close the sheet in `onFinish`:
 
 ```dart
-final List<SurveyStep> survey = // create your survey here
-
 showModalSurveyFlow(
-   context: context,
-   initialSteps: survey, 
-   onSubmit: (results) {
-      // handle the survey results here
-   },
-   onFinish: () {
-      // handle the survey finished here
-   },
+  context: context,
+  initialSteps: steps,
+  onSubmit: (results) async => [],
+  onFinish: () => Navigator.of(context).pop(),
 );
 ```
 
-## Using the results of earlier steps
-A title or a description can show the result of an earlier step. Write the `id` of that step in braces.
-This also works for steps from JSON:
+If the user closes the sheet, `onFinish` is not called.
+
+## Results
+
+`onSubmit` is called after the last step, or when a button has the action `StepActions.submit`. It gets
+all results up to that point and returns more steps:
+
+- An empty list ends the survey, and `onFinish` is called.
+- A list with steps continues the survey with these steps. After them, `onSubmit` is called again.
+
+The button shows a progress indicator while `onSubmit` runs.
+
+Each `StepResult` has the `stepId` of the step and a `value`. Give each question an `id`, because a step
+with no `id` has the `stepId` `'not defined'`. A step that the user skips has no result.
+
+| Step | Type of `value` |
+|:--|:--|
+| `SingleSelectStep` | The `value` of the selected option |
+| `MultiSelectStep` | `List<SelectOption>` |
+| `NumberRequestStep` | `int`, or `double` for `RequestType.numberDouble`. `null` if it is not a number |
+| `TextRequestStep` | `String` |
+| `DateRequestStep` | `String` in the ISO 8601 format, or `null` |
+
+### Show an earlier answer
+
+Write the `id` of a step in braces, in a title or a description. This also works for steps from JSON:
 
 ```dart
 const List<SurveyStep> steps = [
-   TextRequestStep(id: 'worry', title: 'What are you worried about?'),
-   InformationStep(title: 'Are you still worried about {worry}?'),
+  TextRequestStep(id: 'worry', title: 'What are you worried about?'),
+  InformationStep(title: 'Are you still worried about {worry}?'),
 ];
 ```
 
-A selected option is shown as its text, and a date in the format of its step. A placeholder with no
-result stays as it is. In your own step widget, read the results from the context:
+An option is shown as its text, and a date in the format of its step. A placeholder with no result stays
+as it is.
+
+## Steps
+
+All steps have a `title`, and an optional `id`, `description` and `backgroundImage`.
+
+### InformationStep
+
+Shows a text and an optional image.
+
+<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/information.png" width="240" alt="A welcome step with an image">
 
 ```dart
-final dynamic worry = SurveyResults.of(context).valueOf('worry');
+InformationStep(
+  title: 'Welcome',
+  description: 'Answer a few questions and we will set up your plan.',
+  image: StepImage.svg(
+    'assets/welcome.svg',
+    source: StepImageSource.local,
+    width: 0.5,
+  ),
+  primaryButton: StepButton.next(text: 'Start'),
+)
+```
+
+| Parameter | Default | Description |
+|:--|:--|:--|
+| `image` | `null` | A [`StepImage`](#images) below the description |
+| `primaryButton` | `StepButton.next()` | The main button |
+| `secondaryButton` | `null` | A second button, for example `StepButton.skip()` |
+| `buttonsAlignment` | `ButtonsAlignment.vertical` | The direction in which the buttons are put |
+
+### SingleSelectStep
+
+The user selects one option, and the survey goes to the next step.
+
+<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/single-select.png" width="240" alt="A question with three options">
+
+```dart
+SingleSelectStep(
+  id: 'goal',
+  title: 'What is your main goal?',
+  options: [
+    SelectOption(text: 'Sleep better', value: 'sleep'),
+    SelectOption(
+      text: 'Move more',
+      description: 'Walks, sport or stretching',
+      value: 'move',
+    ),
+    SelectOption(text: 'Less stress', value: 'stress'),
+  ],
+)
+```
+
+A `SelectOption` is also a button. It can have an `action` and `navigationConditions`, see
+[Buttons and actions](#buttons-and-actions).
+
+### MultiSelectStep
+
+The user selects one or more options, then presses the button.
+
+<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/multi-select.png" width="240" alt="A question with two selected options">
+
+```dart
+MultiSelectStep(
+  id: 'times',
+  title: 'When do you have time?',
+  description: 'Select one or two.',
+  minimumAmountOfOptionsSelected: 1,
+  maximumAmountOfOptionsSelected: 2,
+  options: [
+    SelectOption(text: 'Morning', value: 'morning'),
+    SelectOption(text: 'Lunch break', value: 'lunch'),
+    SelectOption(text: 'Evening', value: 'evening'),
+  ],
+)
+```
+
+| Parameter | Default | Description |
+|:--|:--|:--|
+| `options` | required | The options |
+| `minimumAmountOfOptionsSelected` | `null` | The button is disabled below this number |
+| `maximumAmountOfOptionsSelected` | `null` | The other options are disabled at this number |
+| `primaryButton` | `StepButton.next()` | The main button |
+
+### NumberRequestStep and TextRequestStep
+
+<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/number-request.png" width="240" alt="A number field"> <img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/text-request.png" width="240" alt="A text field">
+
+```dart
+NumberRequestStep(
+  id: 'age',
+  title: 'How old are you?',
+  hint: 'Your age',
+  primaryButton: StepButton.next(predicate: ButtonPredicate.moreThan(17)),
+  secondaryButton: StepButton.skip(),
+)
+```
+
+```dart
+TextRequestStep(
+  id: 'name',
+  title: 'What is your name?',
+  hint: 'Your name',
+  primaryButton: StepButton.next(predicate: ButtonPredicate.notEmpty()),
+  secondaryButton: StepButton.skip(),
+)
+```
+
+### DateRequestStep
+
+Opens the date or time picker of the platform.
+
+<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/date-request.png" width="240" alt="The Material date picker"> <img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/time-request.png" width="240" alt="The Material time picker">
+
+```dart
+DateRequestStep(
+  id: 'reminder',
+  title: 'When can we remind you?',
+  hint: 'Time',
+  type: RequestType.time,
+)
+```
+
+The number, text and date steps have these parameters:
+
+| Parameter | Default | Description |
+|:--|:--|:--|
+| `hint` | `null` | The text in the empty field |
+| `type` | See below | The type of the value |
+| `primaryButton` | `StepButton.next()` | The main button |
+| `secondaryButton` | `null` | A second button |
+| `buttonsAlignment` | `ButtonsAlignment.vertical` | The direction in which the buttons are put |
+| `dateFormat` | See below | Only for `DateRequestStep`: a pattern of the `intl` package |
+
+| Step | `type` (the first is the default) |
+|:--|:--|
+| `NumberRequestStep` | `numberInt`, `numberDouble` |
+| `TextRequestStep` | `text`, `textMultiline`, `name`, `email` |
+| `DateRequestStep` | `date` (`d MMMM yyyy`), `time` (`HH:mm`), `dateAndTime` (`d MMMM yyyy HH:mm`) |
+
+The `type` of a text step sets only the keyboard. To check an email address, use a predicate.
+
+## Buttons and actions
+
+`StepButton.next()`, `StepButton.skip()` and `StepButton.submit()` do the usual work. Set `text` to
+change or translate the label.
+
+| Parameter | Description |
+|:--|:--|
+| `text` | The label |
+| `action` | A value of `StepActions`, or the name of your own action |
+| `predicate` | When the button is enabled |
+| `navigationConditions` | Which step is next |
+| `style` | `StepButtonStyle.elevated`, `outlined` or `text` |
+| `type` | `StepButtonType.primary` or `secondary`. Selects the theme style |
+
+### Enable a button only for a correct answer
+
+`ButtonPredicate` works on the number, text and date steps:
+
+```dart
+StepButton.next(
+  predicate: ButtonPredicate.matches(r'^[^@\s]+@[^@\s]+\.[^@\s]+$'),
+)
+```
+
+The predicates are `notEmpty()`, `lengthMoreThan(length)`, `matches(pattern)`, `equals(value)`,
+`lessThan(value)` and `moreThan(value)`.
+
+### Go to a different step
+
+The first `ButtonNavigationCondition` that is true selects the next step. If no condition is true, the
+survey goes to the step that follows:
+
+```dart
+StepButton.next(
+  navigationConditions: [
+    ButtonNavigationCondition.lessThan('parent_email', 16),
+  ],
+)
+```
+
+The conditions are the same as the predicates, with the `id` of the next step as the first argument.
+`ButtonNavigationCondition.nextStep('step_id')` is always true. Use it for an option:
+
+```dart
+SelectOption(
+  text: 'I have an account',
+  value: 'account',
+  navigationConditions: [ButtonNavigationCondition.nextStep('sign_in')],
+)
+```
+
+### Run your own code
+
+Give a button your own action, and handle it in `actionHandler`. The handler returns the action to do
+next:
+
+```dart
+SurveyFlow(
+  initialSteps: const [
+    InformationStep(
+      title: 'Can we send you reminders?',
+      primaryButton: StepButton(
+        text: 'Allow',
+        action: 'action:notifications',
+      ),
+      secondaryButton: StepButton.skip(text: 'Not now'),
+    ),
+  ],
+  actionHandler: {
+    'action:notifications': ([result]) async {
+      await requestNotificationPermission(); // your code
+      return StepActions.next;
+    },
+  },
+  onFinish: () => Navigator.of(context).pop(),
+)
+```
+
+## Images
+
+A step can have an `image` and a `backgroundImage`. `SurveyFlow` also has a `backgroundImage` for all
+steps. Use `StepImage.image` for PNG, JPEG and other bitmaps, `StepImage.svg`, or `StepImage.lottie` for
+an animation:
+
+```dart
+StepImage.svg(
+  'assets/badge.svg',
+  source: StepImageSource.local,
+  position: ImagePosition(right: 0, top: 0),
+)
+```
+
+| Parameter | Default | Description |
+|:--|:--|:--|
+| `source` | required | `StepImageSource.local` for an asset, `network` for a URL |
+| `width` | `null` | In logical pixels. A value of 1 or less is a part of the screen width |
+| `height` | `null` | In logical pixels |
+| `position` | `null` | The position of a background image. `ImagePosition.fill()` fills the step |
+| `opacity` | `1.0` | From 0.0 (transparent) to 1.0 (opaque) |
+| `semanticLabel` | `null` | What a screen reader says. If it is `null`, screen readers ignore the image |
+
+## Theme
+
+By default, a survey uses the colors of your app, in light and dark themes. Use `themeData` for your own
+design:
+
+<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/themed.png" width="240" alt="A question with a dark green theme">
+
+```dart
+SurveyFlow(
+  initialSteps: steps,
+  themeData: const SurveyFlowThemeData(
+    colors: SFColors(
+      background: Color(0xFF10241E),
+      button: Color(0xFF00805F),
+      option: Color(0xFF1B382F),
+      optionSelected: Color(0xFF00805F),
+    ),
+    dimens: SFDimens(buttonBorderRadius: 24, buttonVerticalPadding: 16),
+    textStyles: SFTextStyles(
+      titleTextAlign: TextAlign.start,
+      descriptionTextAlign: TextAlign.start,
+    ),
+  ),
+  onFinish: () => Navigator.of(context).pop(),
+)
+```
+
+| Parameter | What it changes |
+|:--|:--|
+| `colors` | Background, buttons, options, progress indicator |
+| `dimens` | Paddings, margins, corner radius |
+| `textStyles` | Titles, descriptions, buttons, options, fields |
+| `buttonStyles` | The `ButtonStyle` of buttons and options, and the button width |
+| `inputStyles` | The `InputDecoration` and text alignment of fields |
+| `modalStyle` | The corner radius of the modal sheet |
+| `isModal` | Set it to `true` when you give a theme to `showModalSurveyFlow` |
+
+## Custom steps
+
+Implement `SurveyStep`, and build its widget in `widgetHandler`. Return `null` for all other steps:
+
+```dart
+class RatingStep implements SurveyStep {
+  const RatingStep({
+    required this.id,
+    required this.title,
+    this.description,
+    this.backgroundImage,
+  });
+
+  @override
+  final String id;
+  @override
+  final String title;
+  @override
+  final String? description;
+  @override
+  final StepImage? backgroundImage;
+}
+```
+
+```dart
+SurveyFlow(
+  initialSteps: const [RatingStep(id: 'rating', title: 'Do you like the app?')],
+  widgetHandler: (context, step, onPressed) {
+    if (step is! RatingStep) {
+      return null;
+    }
+    return StepContainer(
+      step: step,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            step.title,
+            style: SurveyFlowTheme.of(context).theme.textStyles.title,
+          ),
+          for (final stars in [1, 2, 3, 4, 5])
+            TextButton(
+              onPressed: () => onPressed(
+                const StepButton.next(),
+                StepResult(stepId: step.id, value: stars),
+              ),
+              child: Text('$stars'),
+            ),
+        ],
+      ),
+    );
+  },
+  onFinish: () => Navigator.of(context).pop(),
+)
+```
+
+To read an earlier answer in your widget, use the `context` of that widget:
+
+```dart
+final dynamic goal = SurveyResults.of(context).valueOf('goal');
+```
+
+## Steps from JSON
+
+All steps can come from JSON, for example from an asset, your server or Firebase Remote Config:
+
+```json
+[
+  {
+    "id": "goal",
+    "stepType": "singleSelect",
+    "title": "What is your main goal?",
+    "options": [
+      { "text": "Sleep better", "value": "sleep" },
+      { "text": "Move more", "value": "move" }
+    ]
+  },
+  {
+    "id": "age",
+    "stepType": "numberRequest",
+    "title": "How old are you?",
+    "primaryButton": {
+      "text": "Next",
+      "action": "action:next",
+      "predicate": { "type": "moreThan", "value": 17 }
+    }
+  }
+]
+```
+
+```dart
+final String json = await rootBundle.loadString('assets/steps.json');
+final List<SurveyStep> steps = [
+  for (final step in jsonDecode(json) as List<dynamic>)
+    const SurveyStepConverter().fromJson(step as Map<String, dynamic>),
+];
+```
+
+| `stepType` | Step |
+|:--|:--|
+| `information` | `InformationStep` |
+| `singleSelect` | `SingleSelectStep` |
+| `multiSelect` | `MultiSelectStep` |
+| `numberRequest` | `NumberRequestStep` |
+| `textRequest` | `TextRequestStep` |
+| `dateRequest` | `DateRequestStep` |
+
+The other keys have the same names as the Dart parameters. The default actions are `action:next`,
+`action:skip` and `action:submit`.
+
+For your own step, add a converter before you read the JSON:
+
+```dart
+stepsConverters['rating'] = (json) => RatingStep(
+  id: json['id'] as String,
+  title: json['title'] as String,
+);
 ```
 
 ## Accessibility
+
 - Selected options are announced as selected, and the title of a step is a heading.
 - Long steps scroll, also with large text. The buttons stay visible.
 - With Reduce Motion, the next step appears at once and Lottie animations show their last frame.
 - Screen readers ignore the images of a step. If an image has a meaning, set its `semanticLabel`.
 
-## Predefined step types:
+## Example
 
-### `InformationStep`
-<p align="center">
-<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/information.png" width="320"></img>
-</p>
+The [example app](https://github.com/thebedcoder/survey-flow/tree/master/example) shows all step types,
+steps from JSON, a custom step, a custom theme and a modal survey.
 
-```dart
-InformationStep(
-   title: 'Information title',
-   description: 'Bla bla bla description for this step',
-   image: StepImage.svg(
-      'https://www.svgrepo.com/show/24762/round-done-button.svg',
-      source: StepImageSource.network,
-      width: 0.3,
-   ),
-   primaryButton: StepButton.next(),
-);
-```
-| Parameter                               |          Default          | Description                                                                        |
-|:----------------------------------------|:-------------------------:|:-----------------------------------------------------------------------------------|
-| **id** *String?*                        |           Null            | Step id. Can be used for custom steps navigation.                                  |
-| **title** *String*                      |         required          | Title that will be displayed on the step.                                          |
-| **description** *String?*               |           Null            | Description that will be displayed on the step.                                    |
-| **image** *StepImage?*                  |           Null            | Image that will be displayed on the step. Read more about `StepImage` below.       |
-| **backgroundImage** *StepImage?*        |           Null            | Image that will be displayed on the background. Read more about `StepImage` below. |
-| **primaryButton** *StepButton*          |     StepButton.next()     | Primary button with step action. Read more about `StepButton` below.               |
-| **secondaryButton** *StepButton?*       |           Null            | Secondary button with step action. Read more about `StepButton` below.             |
-| **buttonsAlignment** *ButtonsAlignment* | ButtonsAlignment.vertical | Defines how buttons should be aligned - vertically or horizontally.                |
+## Contributing
 
-### `SingleSelectStep`
-<p align="center">
-<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/single-select.png" width="320"></img>
-</p>
+Found a bug, or do you need a feature? Open an
+[issue](https://github.com/thebedcoder/survey-flow/issues) or a pull request.
 
-```dart
-SingleSelectStep(
-  title: 'Select one option to move forward',
-  description: 'Bla bla bla description for this step',
-  options: [
-     SelectOption(
-        text: 'Custom navigation option',
-        description:
-        'If you select this option number_request_step would be opened next',
-        value: 'option_1',
-        navigationConditions: [
-           ButtonNavigationCondition(
-            nextStepId: 'number_request_step',
-           ),
-        ],
-    ),
-     SelectOption(
-        text: 'Notification permission',
-        value: 'option_2',
-        action: 'action:notificationsPermission',
-     ),
-     SelectOption(
-        text: 'Option 3',
-        description:
-        'Option long description that should take at least two rows',
-        value: 'option_3',
-     ),
-     SelectOption(
-        text: 'Option 4',
-        value: 'option_4',
-     ),
-  ],
-);
-
-```
-| Parameter                        | Default  | Description                                                                        |
-|:---------------------------------|:--------:|:-----------------------------------------------------------------------------------|
-| **id** *String?*                 |   Null   | Step id. Can be used for custom steps navigation.                                  |
-| **title** *String*               | required | Title that will be displayed on the step.                                          |
-| **options** *List<SelectOption>* | required | Options list. Read more about `SelectOption` below.                                |
-| **description** *String?*        |   Null   | Description that will be displayed on the step.                                    |
-| **backgroundImage** *StepImage?* |   Null   | Image that will be displayed on the background. Read more about `StepImage` below. |
-
-### `MultiSelectStep`
-<p align="center">
-<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/multi-select.png" width="320"></img>
-<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/multi-select-2.png" width="320"></img>
-</p>
-
-```dart
-MultiSelectStep(
-   title: 'Select from 1 to 2 options to move forward',
-   description: 'Bla bla bla description for this step',
-   minimumAmountOfOptionsSelected: 1,
-   maximumAmountOfOptionsSelected: 2,
-   options: [
-      SelectOption(
-         text: 'Option 1',
-         description: 'Option description',
-         value: 'option_1',
-      ),
-      SelectOption(
-         text: 'Option 2',
-         value: 'option_2',
-      ),
-      SelectOption(
-         text: 'Option 3',
-         description:
-         'Option long description that should take at least two rows',
-         value: 'option_3',
-      ),
-      SelectOption(
-         text: 'Option 4',
-         value: 'option_4',
-      ),
-   ],
-);
-
-```
-| Parameter                                 |      Default      | Description                                                                        |
-|:------------------------------------------|:-----------------:|:-----------------------------------------------------------------------------------|
-| **id** *String?*                          |       Null        | Step id. Can be used for custom steps navigation.                                  |
-| **title** *String*                        |     required      | Title that will be displayed on the step.                                          |
-| **options** *List<SelectOption>*          |     required      | Options list. Read more about `SelectOption` below.                                |
-| **description** *String?*                 |       Null        | Description that will be displayed on the step.                                    |
-| **backgroundImage** *StepImage?*          |       Null        | Image that will be displayed on the background. Read more about `StepImage` below. |
-| **primaryButton** *StepButton*            | StepButton.next() | Primary button with step action. Read more about `StepButton` below.               |
-| **minimumAmountOfOptionsSelected** *int?* |       Null        | Number of minimum options selected to enable the button.                           |
-| **maximumAmountOfOptionsSelected** *int?* |       Null        | Number of maximum options selected.                                                |
-
-### `NumberRequestStep`
-<p align="center">
-<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/number-request.png" width="320"></img>
-</p>
-
-```dart
-NumberRequestStep(
-   id: 'number_request_step',
-   title: 'Number request title',
-   description: 'Bla bla bla description for this step',
-   hint: 'Your age',
-   primaryButton: StepButton.next(
-      predicate: ButtonPredicate.moreThan(18),
-   ),
-   secondaryButton: StepButton.skip(),
-);
-```
-
-| Parameter                                      |          Default          | Description                                                                        |
-|:-----------------------------------------------|:-------------------------:|:-----------------------------------------------------------------------------------|
-| **id** *String?*                               |           Null            | Step id. Can be used for custom steps navigation.                                  |
-| **title** *String*                             |         required          | Title that will be displayed on the step.                                          |
-| **description** *String?*                      |           Null            | Description that will be displayed on the step.                                    |
-| **primaryButton** *StepButton*                 |     StepButton.next()     | Primary button with step action. Read more about `StepButton` below.               |
-| **secondaryButton** *StepButton?*              |           Null            | Secondary button with step action. Read more about `StepButton` below.             |
-| **buttonsAlignment** *ButtonsAlignment*        | ButtonsAlignment.vertical | Defines how buttons should be aligned - vertically or horizontally.                |
-| **backgroundImage** *StepImage?*               |           Null            | Image that will be displayed on the background. Read more about `StepImage` below. |
-| **hint** *String?*                             |           Null            | Text field hint.                                                                   |
-| **type** *RequestType*                         |   RequestType.numberInt   | Requested data type. Read more `RequestType` values below.                         |
-
-### `TextRequestStep`
-<p align="center">
-<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/text-request.png" width="320"></img>
-</p>
-
-```dart
-TextRequestStep(
-   title: 'Text request title',
-   description: 'Bla bla bla description for this step',
-   hint: 'Your name',
-   primaryButton: StepButton.next(),
-   secondaryButton: StepButton.skip(),
-);
-```
-
-| Parameter                                      |          Default          | Description                                                                        |
-|:-----------------------------------------------|:-------------------------:|:-----------------------------------------------------------------------------------|
-| **id** *String?*                               |           Null            | Step id. Can be used for custom steps navigation.                                  |
-| **title** *String*                             |         required          | Title that will be displayed on the step.                                          |
-| **description** *String?*                      |           Null            | Description that will be displayed on the step.                                    |
-| **primaryButton** *StepButton*                 |     StepButton.next()     | Primary button with step action. Read more about `StepButton` below.               |
-| **secondaryButton** *StepButton?*              |           Null            | Secondary button with step action. Read more about `StepButton` below.             |
-| **buttonsAlignment** *ButtonsAlignment*        | ButtonsAlignment.vertical | Defines how buttons should be aligned - vertically or horizontally.                |
-| **backgroundImage** *StepImage?*               |           Null            | Image that will be displayed on the background. Read more about `StepImage` below. |
-| **hint** *String?*                             |           Null            | Text field hint.                                                                   |
-| **type** *RequestType*                         |     RequestType.text      | Requested data type. Read more `RequestType` values below.                         |
-
-### `DateRequestStep`
-<p align="center">
-<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/date-request.png" width="320"></img>
-<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/time-request.png" width="320"></img>
-</p>
-
-```dart
-DateRequestStep(
-   title: 'Date request title',
-   description: 'Bla bla bla description for this step',
-   hint: 'Your date of birth',
-   primaryButton: StepButton.next(),
-);
-```
-
-| Parameter                               |          Default          | Description                                                                           |
-|:----------------------------------------|:-------------------------:|:--------------------------------------------------------------------------------------|
-| **id** *String?*                        |           Null            | Step id. Can be used for custom steps navigation.                                     |
-| **title** *String*                      |         required          | Title that will be displayed on the step.                                             |
-| **description** *String?*               |           Null            | Description that will be displayed on the step.                                       |
-| **primaryButton** *StepButton*          |     StepButton.next()     | Primary button with step action. Read more about `StepButton` below.                  |
-| **secondaryButton** *StepButton?*       |           Null            | Secondary button with step action. Read more about `StepButton` below.                |
-| **buttonsAlignment** *ButtonsAlignment* | ButtonsAlignment.vertical | Defines how buttons should be aligned - vertically or horizontally.                   |
-| **backgroundImage** *StepImage?*        |           Null            | Image that will be displayed on the background. Read more about `StepImage` below.    |
-| **hint** *String?*                      |           Null            | Text field hint.                                                                      |
-| **dateFormat** *String?*                |           Null            | Default 'd MMMM yyyy' for date, 'hh:mm' for time and 'd MMM yyyy hh:mm' for datetime. |
-| **type** *RequestType*                  |     RequestType.date      | Requested data type. Read more `RequestType` values below.                            |
-
-### `Custom Step`
-
-```dart
-class CustomSurveyStep implements SurveyStep {
-   const CustomSurveyStep({
-      required this.id,
-      required this.title,
-      required this.description,
-      required this.primaryButton,
-      required this.image,
-      this.backgroundImage,
-   });
-
-   @override
-   final String id;
-
-   @override
-   final String title;
-
-   @override
-   final String description;
-
-   @override
-   final StepImage? backgroundImage;
-
-   final StepImage image;
-   final StepButton primaryButton;
-}
-```
-You can create your own step by inheriting from SurveyStep and add you custom widget handler for it. Only imagination is your limit ☺️
-
-### `RequestType`
-
-```dart
-enum RequestType {
-  text,
-  textMultiline,
-  name,
-  email,
-  numberInt,
-  numberDouble,
-  date,
-  time,
-  dateAndTime,
-}
-```
-
-### `StepButton`
-
-| Parameter                                                   |         Default          | Description                                                                                                                          |
-|:------------------------------------------------------------|:------------------------:|:-------------------------------------------------------------------------------------------------------------------------------------|
-| **id** *String?*                                            |           Null           | Button id.                                                                                                                           |
-| **text** *String*                                           |         required         | Button title.                                                                                                                        |
-| **action** *String*                                         |         required         | Button action. What should be done when user clicks on the button. You can find few default actions in `StepActions`.                |
-| **style** *StepButtonStyle*                                 | StepButtonStyle.elevated | Button style elevated, outlined or text. Widget styles could be defined using `SurveyFlowThemeData` in `SurveyFlow`.                 |
-| **type** *StepButtonType*                                   |  StepButtonType.primary  | Button type primary or secondary. Widget styles could be defined using `SurveyFlowThemeData` in `SurveyFlow`.                        |
-| **navigationConditions** *List<ButtonNavigationCondition>?* |           Null           | Navigation conditions that would define where should we navigate on button click. Read more about `ButtonNavigationCondition` below. |
-| **predicate** *ButtonPredicate?*                            |           Null           | Predicate that will define when button should be enabled or disabled. Read more about `ButtonPredicate` below.                       |
-
-```dart
-enum StepButtonType { primary, secondary }
-```
-```dart
-enum StepButtonStyle { elevated, outlined, text }
-```
-
-### `ButtonPredicate`
-Is used to define when button should be enabled or disabled. Works by default on **Request** steps.
-
-For example, if you want button to be enabled on the **NumberRequestScreen** only if provided number is more than 18, you should use predicate like:
-
-```dart
-ButtonPredicate.moreThan(18);
-```
-
-| Parameter                       | Default  | Description                                           |
-|:--------------------------------|:--------:|:------------------------------------------------------|
-| **type** *ButtonPredicateType*  | required | Predicate type. You can find enum values below.       |
-| **value** *dynamic*             |   Null   | Value which be used to compare depending on the type. |
-
-```dart
-enum ButtonPredicateType {
-   notEmpty,
-   lengthMoreThan,
-   matches,
-   equals,
-   lessThan,
-   moreThan,
-}
-```
-
-### `ButtonNavigationCondition`
-Is used to define where used should be navigated on button click. Can have many conditions with different step ids.
-
-For example, if you want to navigate to step with id 'my_step_id' only if provided number is more than 18, you should use navigation condition like:
-
-```dart
-ButtonNavigationCondition.moreThan('my_step_id', 18);
-```
-
-| Parameter                                |                Default                 | Description                                                |
-|:-----------------------------------------|:--------------------------------------:|:-----------------------------------------------------------|
-| **type** *ButtonNavigationConditionType* | ButtonNavigationConditionType.nextStep | Navigation condition type. You can find enum values below. |
-| **nextStepId** *String*                  |                required                | Id of the step that should be opened.                      |
-| **value** *dynamic*                      |                  Null                  | Value which be used to compare depending on the type.      |
-
-```dart
-enum ButtonNavigationConditionType {
-   nextStep,
-   notEmpty,
-   lengthMoreThan,
-   matches,
-   equals,
-   lessThan,
-   moreThan,
-}
-```
-
-### `SelectOption`
-Select option is child of `StepButton`, so `action` and `navigationConditions` works just the same way.
-
-| Parameter                                                   |     Default      | Description                                                                                                                          |
-|:------------------------------------------------------------|:----------------:|:-------------------------------------------------------------------------------------------------------------------------------------|
-| **id** *String?*                                            |       Null       | Button id.                                                                                                                           |
-| **text** *String*                                           |     required     | Button title.                                                                                                                        |
-| **value** *dynamic*                                         |     required     | Value of the option that will be stored as step result.                                                                              |
-| **description** *String?*                                   |       Null       | Description that will be displayed on the step.                                                                                      |
-| **action** *String*                                         | StepActions.next | Button action. What should be done when user clicks on the button. You can find few default actions in `StepActions`.                |
-| **navigationConditions** *List<ButtonNavigationCondition>?* |       Null       | Navigation conditions that would define where should we navigate on button click. Read more about `ButtonNavigationCondition` below. |
-
-### `StepImage`
-Image that can be displayed on the step or step background. Supports different sources (**local** or **network**) and image types (default images as **png**, **jpeg** etc., **svg** and **lottie** animations).
-
-```dart
-StepImage.svg(
-   'assets/badge.svg',
-   source: StepImageSource.local,
-   position: ImagePosition(right: 0.0, top: 0.0),
-)
-```
-
-| Parameter                     | Default  | Description                                                                  |
-|:------------------------------|:--------:|:-----------------------------------------------------------------------------|
-| **path** *String*             | required | Image path like url or local path.                                           |
-| **source** *StepImageSource*  | required | Image source local or network.                                               |
-| **type** *StepImageType*      | required | Image type image, svg or lottie.                                             |
-| **width** *double?*           |   Null   | Image width. If less than 1 will use that value as fraction of screen width. |
-| **height** *double?*          |   Null   | Image height.                                                                |
-| **position** *ImagePosition?* |   Null   | Position of image on the screen. Usually used to position background image.  |
-| **opacity** *double*          |   1.0    | Image opacity.                                                               |
-| **semanticLabel** *String?*   |   Null   | What a screen reader says. If null, screen readers ignore the image.         |
-
-```dart
-enum StepImageSource {
-  local,
-  network,
-}
-```
-
-```dart
-enum StepImageType {
-   image,
-   svg,
-   lottie,
-}
-```
-
-### `SurveyFlowThemeData`
-You set your own style for the survey using `SurveyFlowThemeData` for `SurveyFlow` widget.
-
-## Json Serialization
-You can use json to provide steps for your survey. Every model supports json serialization.
-
-#### That means that you can use Firebase Remote Config, local jsons, your own backend or any other service to dynamically change your survey without updating the application.
-
-```dart
-// if you have your own step, add converter to stepsConverters
-stepsConverters.addAll({
-  'customStep': (v) => CustomSurveyStep.fromJson(v),
-});
-
-final String initialStepsData = await rootBundle.loadString("assets/initial_steps.json");
-final List<dynamic> initialStepsDecoded = jsonDecode(initialStepsData);
-
-// use SurveyStepConverter to convert models from json
-// You can use this converter directly inside model with annotation.
-final List<SurveyStep> initialSteps = initialStepsDecoded
-        .map((e) =>
-            const SurveyStepConverter().fromJson(e as Map<String, dynamic>?))
-        .toList();
-```
-
-```json
-[
-   {
-      "id": "information_svg_step",
-      "stepType": "information",
-      "title": "Information title",
-      "description": "Bla bla bla description for this step",
-      "image": {
-         "path": "https://www.svgrepo.com/show/24762/round-done-button.svg",
-         "source": "network",
-         "type": "svg",
-         "width": 0.3
-      },
-      "primaryButton": {
-         "action": "action:showBottomSheetSurvey",
-         "text": "Next"
-      }
-   }
-]
-```
-
-### Features:
-
-1) [x] Submit steps result
-2) [x] Update steps list
-3) [x] Loading state
-4) [x] Widgets
-   1) [x] Information
-   2) [x] Single select
-   3) [x] Multi select
-   4) [x] Number request
-   5) [x] Date request
-   6) [x] Text request
-5) [x] Custom actions
-6) [x] Custom steps
-7) [x] Custom styling (use inherited widget theme)
-8) [x] JsonSerializable
-9) [x] Extend styling for components, check default style
-10) [x] Primary button disabled predicate for RequestScreens
-11) [x] Custom next step navigation
-12) [x] Button navigation conditions
-13) [x] Buttons alignment (horizontal / vertical)
-14) [x] BottomSheet view
-
-# Contributing
-Feel free to contact me (a.e.getman@gmail.com) or create Pull Requests/Issues for this repository :)
-
-# License
-
-Survey Flow is licensed under the [MIT License](https://github.com/thebedcoder/survey-flow/blob/master/LICENSE).
+This package was inspired by [survey_kit](https://pub.dev/packages/survey_kit).
