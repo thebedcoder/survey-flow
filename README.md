@@ -501,7 +501,10 @@ final dynamic goal = SurveyResults.of(context).valueOf('goal');
 
 ## Steps from JSON
 
-All steps can come from JSON, for example from an asset, your server or Firebase Remote Config:
+All steps can come from JSON, for example from an asset, your server or Firebase Remote Config.
+
+The [survey composer](https://thebedcoder.github.io/survey-flow/) is a web page where you make the steps
+and conditions, see a preview, and download the JSON. An example:
 
 ```json
 [
