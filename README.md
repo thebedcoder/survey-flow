@@ -9,12 +9,16 @@ them full-screen or in a modal sheet, and get the answers in one callback.
 
 ![Four screens of a survey: a welcome step, a question, the same question in a modal sheet, and a custom theme](https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/overview.png)
 
+**[Open the survey composer](https://thebedcoder.github.io/survey-flow/)** to make a survey in your
+browser, with no code.
+
 ## Features
 
 - **Ready-made steps**: information, single select, multi select, number, text, date and time.
 - **Two layouts**: a full-screen page or a modal sheet, with the same steps.
 - **Branching**: an answer can select the next step, and `onSubmit` can add more steps.
 - **Validation**: a button stays disabled until the answer is correct.
+- **Survey composer**: a [web tool](#survey-composer) to make a survey, see a preview and export the JSON.
 - **JSON**: change the survey from your server or Firebase Remote Config, without an app update.
 - **Answers in texts**: `Thank you, {name}` shows the answer of the step `name`.
 - **Your own design**: colors, sizes, text styles, button styles, and your own step widgets.
@@ -27,6 +31,7 @@ them full-screen or in a modal sheet, and get the answers in one callback.
 
 ## Contents
 
+- [Survey composer](#survey-composer)
 - [Install](#install)
 - [Quick start](#quick-start)
 - [Results](#results)
@@ -37,6 +42,22 @@ them full-screen or in a modal sheet, and get the answers in one callback.
 - [Custom steps](#custom-steps)
 - [Steps from JSON](#steps-from-json)
 - [Accessibility](#accessibility)
+
+## Survey composer
+
+The [survey composer](https://thebedcoder.github.io/survey-flow/) is a free web page. You make the
+survey there, and your app shows it:
+
+[![The survey composer: the flow of the steps, the editor of one step, and the preview](https://raw.githubusercontent.com/thebedcoder/survey-flow/master/composer/doc/composer.png)](https://thebedcoder.github.io/survey-flow/)
+
+1. **Compose**: add steps, write the questions, and set which answer goes to which step. The preview
+   uses the same widgets as your app.
+2. **Export**: download `survey.json`.
+3. **Publish**: put the JSON on your server, in Firebase Remote Config or in the assets of your app, and
+   [load the steps](#steps-from-json). If the JSON is not in the assets, you can change the survey
+   without an app update.
+
+You can also import your JSON and continue. The composer keeps your survey only in your browser.
 
 ## Install
 
@@ -166,7 +187,7 @@ All steps have a `title`, and an optional `id`, `description` and `backgroundIma
 
 Shows a text and an optional image.
 
-<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/information.png" width="240" alt="A welcome step with an image">
+<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/step-information.png" width="240" alt="A welcome step with an image">
 
 ```dart
 InformationStep(
@@ -192,7 +213,7 @@ InformationStep(
 
 The user selects one option, and the survey goes to the next step.
 
-<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/single-select.png" width="240" alt="A question with three options">
+<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/step-single-select.png" width="240" alt="A question with three options">
 
 ```dart
 SingleSelectStep(
@@ -217,7 +238,7 @@ A `SelectOption` is also a button. It can have an `action` and `navigationCondit
 
 The user selects one or more options, then presses the button.
 
-<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/multi-select.png" width="240" alt="A question with two selected options">
+<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/step-multi-select.png" width="240" alt="A question with two selected options">
 
 ```dart
 MultiSelectStep(
@@ -243,7 +264,7 @@ MultiSelectStep(
 
 ### NumberRequestStep and TextRequestStep
 
-<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/number-request.png" width="240" alt="A number field"> <img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/text-request.png" width="240" alt="A text field">
+<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/step-number-request.png" width="240" alt="A number field"> <img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/step-text-request.png" width="240" alt="A text field">
 
 ```dart
 NumberRequestStep(
@@ -269,7 +290,7 @@ TextRequestStep(
 
 Opens the date or time picker of the platform.
 
-<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/date-request.png" width="240" alt="The Material date picker"> <img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/time-request.png" width="240" alt="The Material time picker">
+<img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/step-date-request.png" width="240" alt="The Material date picker"> <img src="https://raw.githubusercontent.com/thebedcoder/survey-flow/master/doc/step-time-request.png" width="240" alt="The Material time picker">
 
 ```dart
 DateRequestStep(
@@ -503,8 +524,7 @@ final dynamic goal = SurveyResults.of(context).valueOf('goal');
 
 All steps can come from JSON, for example from an asset, your server or Firebase Remote Config.
 
-The [survey composer](https://thebedcoder.github.io/survey-flow/) is a web page where you make the steps
-and conditions, see a preview, and download the JSON. An example:
+Write the JSON yourself, or export it from the [survey composer](#survey-composer). An example:
 
 ```json
 [
