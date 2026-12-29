@@ -428,7 +428,7 @@ SurveyFlow(
 
 | Parameter | What it changes |
 |:--|:--|
-| `colors` | Background, buttons, options, progress indicator |
+| `colors` | Buttons, options, progress indicator, and the background of a full-screen survey |
 | `dimens` | Paddings, margins, corner radius |
 | `textStyles` | Titles, descriptions, buttons, options, fields |
 | `buttonStyles` | The `ButtonStyle` of buttons and options, and the button width |
