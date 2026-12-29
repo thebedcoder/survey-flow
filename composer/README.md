@@ -3,6 +3,12 @@
 A web tool that makes surveys for [survey_flow](https://pub.dev/packages/survey_flow):
 https://thebedcoder.github.io/survey-flow/
 
+![The flow of a survey, the editor of one step, and the preview](doc/composer.png)
+
+On a small screen, the three parts are tabs:
+
+![The three tabs on a phone](doc/phone.png)
+
 - **Flow**: all steps with their buttons and options, and a line for each condition that goes to a
   different step.
 - **Edit step**: the fields of the selected step, and its problems.

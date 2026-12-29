@@ -17,10 +17,6 @@ class ButtonEditor extends StatelessWidget {
   final Json button;
   final StepKind kind;
 
-  /// The package gives the answer to the rule only on these steps.
-  bool get _hasAnswer =>
-      kind == StepKind.text || kind == StepKind.number || kind == StepKind.date;
-
   @override
   Widget build(BuildContext context) {
     final Json? predicate = asJson(button['predicate']);
@@ -58,7 +54,7 @@ class ButtonEditor extends StatelessWidget {
           ],
         ),
         ExitEditor(document: document, exit: button, kind: kind),
-        if (_hasAnswer || predicate != null)
+        if (hasAnswer(kind) || predicate != null)
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
             controlAffinity: ListTileControlAffinity.leading,

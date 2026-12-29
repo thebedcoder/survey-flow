@@ -55,7 +55,8 @@ class SurveyDocument extends ChangeNotifier {
   void edit(VoidCallback change, {String? field}) {
     final _Snapshot before = _Snapshot(json, _selected);
     change();
-    final bool changed = _encode(_steps) != before.json;
+    _refresh();
+    final bool changed = json != before.json;
     if (changed && (field == null || field != _lastField)) {
       _undo.add(before);
       if (_undo.length > _maxUndo) {
@@ -66,7 +67,6 @@ class SurveyDocument extends ChangeNotifier {
       _redo.clear();
       _lastField = field;
     }
-    _refresh();
     notifyListeners();
   }
 
@@ -178,7 +178,7 @@ class SurveyDocument extends ChangeNotifier {
   void _refresh() {
     json = _encode(_steps);
     flow = buildFlow(_steps);
-    problems = findProblems(_steps);
+    problems = findProblems(_steps, flow);
   }
 }
 

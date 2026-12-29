@@ -8,6 +8,7 @@ import 'package:survey_composer/src/ui/editor/json_fields.dart';
 import 'package:survey_composer/src/ui/editor/options_editor.dart';
 import 'package:survey_composer/src/ui/editor/raw_step_editor.dart';
 import 'package:survey_composer/src/ui/editor/step_id_field.dart';
+import 'package:survey_flow/survey_flow.dart';
 
 const Map<String, String> _answerTypeNames = {
   'text': 'Text',
@@ -42,13 +43,13 @@ class StepEditor extends StatelessWidget {
         children: [
           _problems(context),
           FieldColumn(children: _commonFields(step)),
-          if (answerTypes.containsKey(kind)) _answer(step, kind),
+          if (hasAnswer(kind)) _answer(step, kind),
           if (kind == StepKind.singleSelect || kind == StepKind.multiSelect)
             OptionsEditor(document: document, step: step),
           if (kind == StepKind.information) _image(step, 'image', 'Image'),
           if (kind != StepKind.singleSelect && kind != StepKind.custom)
             _button(step, kind, 'primaryButton', 'Main button'),
-          if (kind == StepKind.information || answerTypes.containsKey(kind))
+          if (kind == StepKind.information || hasAnswer(kind))
             ..._secondButton(step, kind),
           if (kind == StepKind.custom) RawStepEditor(document: document),
           _image(step, 'backgroundImage', 'Background image'),
@@ -203,7 +204,7 @@ class StepEditor extends StatelessWidget {
       kind,
       'secondaryButton',
       'Second button',
-      create: () => newButton('Skip', action: 'action:skip'),
+      create: () => newButton('Skip', action: StepActions.skip),
       absentText: null,
     ),
     if (step['secondaryButton'] != null)

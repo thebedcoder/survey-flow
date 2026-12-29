@@ -109,7 +109,6 @@ class JsonDropdown extends StatelessWidget {
     required this.label,
     required this.values,
     this.defaultValue,
-    this.helper,
   });
 
   final SurveyDocument document;
@@ -122,13 +121,11 @@ class JsonDropdown extends StatelessWidget {
 
   /// The value of the package when the key is not in the JSON.
   final String? defaultValue;
-  final String? helper;
 
   @override
   Widget build(BuildContext context) {
     return Dropdown(
       label: label,
-      helper: helper,
       value: '${json[name] ?? defaultValue}',
       values: values,
       onChanged: (value) => document.edit(() {
@@ -149,14 +146,12 @@ class Dropdown extends StatelessWidget {
     required this.value,
     required this.values,
     required this.onChanged,
-    this.helper,
   });
 
   final String label;
   final String value;
   final Map<String, String> values;
   final ValueChanged<String> onChanged;
-  final String? helper;
 
   @override
   Widget build(BuildContext context) {
@@ -164,7 +159,7 @@ class Dropdown extends StatelessWidget {
       key: ValueKey(value),
       initialValue: value,
       isExpanded: true,
-      decoration: InputDecoration(labelText: label, helperText: helper),
+      decoration: InputDecoration(labelText: label),
       items: [
         for (final item in {
           ...values,

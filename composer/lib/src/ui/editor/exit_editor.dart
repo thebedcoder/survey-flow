@@ -57,8 +57,7 @@ class _ExitEditorState extends State<ExitEditor> {
   List<Json> get _conditions => asJsonList(exit['navigationConditions']);
 
   bool get _ends =>
-      exit['action'] == StepActions.submit ||
-      document.selected == document.steps.length - 1;
+      endsSurvey(exit, isLast: document.selected == document.steps.length - 1);
 
   /// Without an answer to compare, one menu is sufficient.
   bool get _isSimple =>
@@ -93,8 +92,7 @@ class _ExitEditorState extends State<ExitEditor> {
                 'Add this key to the actionHandler of SurveyFlow. The preview continues '
                 'to the next step.',
           ),
-        if (!_isSimple && (!_ends || _conditions.isNotEmpty))
-          ..._rules(context),
+        if (!_isSimple && (!_ends || _conditions.isNotEmpty)) ..._rules(),
       ],
     );
   }
@@ -129,14 +127,14 @@ class _ExitEditorState extends State<ExitEditor> {
         id: '${labelOf(step)} ($id)',
   };
 
-  List<Widget> _rules(BuildContext context) => [
+  List<Widget> _rules() => [
     Text(
       _conditions.isEmpty
           ? 'The next step in the list comes after this button.'
           : 'The first condition that is true selects the step. If none is true, the next '
                 'step in the list comes.',
     ),
-    for (final Json condition in _conditions) _rule(context, condition),
+    for (final Json condition in _conditions) _rule(condition),
     Align(
       alignment: AlignmentDirectional.centerStart,
       child: TextButton.icon(
@@ -147,7 +145,7 @@ class _ExitEditorState extends State<ExitEditor> {
     ),
   ];
 
-  Widget _rule(BuildContext context, Json condition) {
+  Widget _rule(Json condition) {
     return Row(
       key: ObjectKey(condition),
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -160,7 +158,7 @@ class _ExitEditorState extends State<ExitEditor> {
                 condition: condition,
                 kind: kind,
                 label: 'If the answer',
-                canBeAlways: true,
+                isNavigation: true,
               ),
               JsonDropdown(
                 document: document,
@@ -207,14 +205,16 @@ class ConditionFields extends StatelessWidget {
     required this.condition,
     required this.kind,
     required this.label,
-    this.canBeAlways = false,
+    this.isNavigation = false,
   });
 
   final SurveyDocument document;
   final Json condition;
   final StepKind kind;
   final String label;
-  final bool canBeAlways;
+
+  /// True for a condition that selects the next step, false for a rule that enables a button.
+  final bool isNavigation;
 
   @override
   Widget build(BuildContext context) {
@@ -227,12 +227,12 @@ class ConditionFields extends StatelessWidget {
           values: {
             for (final name in conditionNames.entries)
               if (usefulConditions(kind).contains(name.key) &&
-                  (canBeAlways || name.key != 'nextStep'))
+                  (isNavigation || name.key != 'nextStep'))
                 // the package reads the number 0 as empty in a condition
                 name.key:
                     name.key == 'notEmpty' &&
                         kind == StepKind.number &&
-                        canBeAlways
+                        isNavigation
                     ? 'Has an answer that is not 0'
                     : name.value,
           },
@@ -247,7 +247,7 @@ class ConditionFields extends StatelessWidget {
             isNumber: needsNumber(type, kind),
             helper: type == 'matches' && kind == StepKind.date
                 // a condition gets the answer, and a predicate the text in the field
-                ? canBeAlways
+                ? isNavigation
                       ? 'The answer is a text such as 2026-05-30T00:00:00.000.'
                       : 'It compares the text in the field, such as 30 May 2026.'
                 : null,
@@ -256,20 +256,6 @@ class ConditionFields extends StatelessWidget {
     );
   }
 
-  void _setType(String type) => document.edit(() {
-    condition['type'] = type;
-    final Object? value = condition['value'];
-    if (!needsValue(type)) {
-      condition.remove('value');
-    } else if (value != null) {
-      final Object? converted = needsNumber(type, kind)
-          ? parseNumber('$value')
-          : '$value';
-      if (converted == null) {
-        condition.remove('value');
-      } else {
-        condition['value'] = converted;
-      }
-    }
-  });
+  void _setType(String type) =>
+      document.edit(() => changeConditionType(condition, type, kind));
 }

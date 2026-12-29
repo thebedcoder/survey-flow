@@ -136,6 +136,13 @@ List<Json> exitsOf(Json step) {
   }
 }
 
+/// True when the survey ends at [exit]. Then the package does not use its conditions.
+bool endsSurvey(Json exit, {required bool isLast}) =>
+    isLast || exit['action'] == StepActions.submit;
+
+/// True when the package compares the answer of the step with conditions.
+bool hasAnswer(StepKind kind) => answerTypes.containsKey(kind);
+
 Json newButton(String text, {String action = StepActions.next}) => {
   'text': text,
   'action': action,
@@ -163,19 +170,15 @@ Json newStep(String type, String id) {
 }
 
 void _addRequired(Json step) {
-  switch (kindOf(step)) {
-    case StepKind.singleSelect:
-      step.putIfAbsent('options', () => [newOption(1), newOption(2)]);
-    case StepKind.multiSelect:
-      step.putIfAbsent('options', () => [newOption(1), newOption(2)]);
-      step.putIfAbsent('primaryButton', () => newButton('Next'));
-    case StepKind.custom:
-      break;
-    case StepKind.text || StepKind.number || StepKind.date:
-      step.putIfAbsent('type', () => answerTypes[kindOf(step)]!.first);
-      step.putIfAbsent('primaryButton', () => newButton('Next'));
-    case StepKind.information:
-      step.putIfAbsent('primaryButton', () => newButton('Next'));
+  final StepKind kind = kindOf(step);
+  if (kind == StepKind.singleSelect || kind == StepKind.multiSelect) {
+    step.putIfAbsent('options', () => [newOption(1), newOption(2)]);
+  }
+  if (hasAnswer(kind)) {
+    step.putIfAbsent('type', () => answerTypes[kind]!.first);
+  }
+  if (kind != StepKind.singleSelect && kind != StepKind.custom) {
+    step.putIfAbsent('primaryButton', () => newButton('Next'));
   }
 }
 

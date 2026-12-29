@@ -12,7 +12,14 @@ void main() {
   SemanticsBinding.instance.ensureSemantics();
 
   final SurveyDocument document = SurveyDocument(_firstSurvey());
-  document.addListener(() => saveDraft(document.json));
+  String saved = document.json;
+  document.addListener(() {
+    // a new selection does not change the survey
+    if (document.json != saved) {
+      saved = document.json;
+      saveDraft(saved);
+    }
+  });
   runApp(ComposerApp(document: document));
 }
 

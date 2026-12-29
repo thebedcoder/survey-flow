@@ -21,8 +21,11 @@ Json _number(
   },
 };
 
+List<Problem> _problems(List<Json> steps) =>
+    findProblems(steps, buildFlow(steps));
+
 List<String> _messages(List<Json> steps) => [
-  for (final problem in findProblems(steps)) problem.message,
+  for (final problem in _problems(steps)) problem.message,
 ];
 
 void main() {
@@ -35,7 +38,7 @@ void main() {
           const SurveyStepConverter().fromJson(step),
           isNot(isA<UnknownStep>()),
         );
-        expect(findProblems([step]), isEmpty);
+        expect(_problems([step]), isEmpty);
       });
 
       test('a multi select step can change to $type', () {
@@ -113,7 +116,7 @@ void main() {
       ];
 
       expect(reachableSteps(buildFlow(steps)), {0, 2});
-      expect(findProblems(steps).single.step, 1);
+      expect(_problems(steps).single.step, 1);
       expect(_messages(steps), ['No path leads to this step.']);
     });
 
@@ -131,7 +134,7 @@ void main() {
 
   group('problems', () {
     test('the sample has none', () {
-      expect(findProblems(sampleSurvey), isEmpty);
+      expect(_problems(sampleSurvey), isEmpty);
     });
 
     test('finds ids that are absent, shared or not known', () {

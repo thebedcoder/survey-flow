@@ -33,7 +33,7 @@ class _SurveyPreviewState extends State<SurveyPreview> {
   int _run = 0;
   late int _startPage;
   late int _shownPage;
-  late String _json;
+  String? _json;
   late List<SurveyStep> _steps;
   List<StepResult>? _answers;
 
@@ -62,14 +62,16 @@ class _SurveyPreviewState extends State<SurveyPreview> {
 
   void _start(int page) {
     _run++;
-    _json = _document.json;
     _startPage = page;
     _shownPage = page;
     _answers = null;
-    _steps = [
-      for (final Json step in _document.steps)
-        const SurveyStepConverter().fromJson(withoutBrokenRules(step)),
-    ];
+    if (_json != _document.json) {
+      _json = _document.json;
+      _steps = [
+        for (final Json step in _document.steps)
+          const SurveyStepConverter().fromJson(withoutBrokenRules(step)),
+      ];
+    }
   }
 
   void _restart() {

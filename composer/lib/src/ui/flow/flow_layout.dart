@@ -59,7 +59,7 @@ class FlowLayout {
             if (kindOf(step) == StepKind.multiSelect)
               for (final Json option in asJsonList(step['options']))
                 FlowRow(label: '☐ ${option['text']}'),
-            ..._rows(flow[i], [for (final step in steps) labelOf(step)]),
+            ..._rows(flow[i], steps),
           ],
       ] {
     double top = 0;
@@ -141,15 +141,15 @@ class _Lane {
       index == other.index && top <= other.bottom && other.top <= bottom;
 }
 
-List<FlowRow> _rows(List<FlowExit> exits, List<String> titles) => [
+List<FlowRow> _rows(List<FlowExit> exits, List<Json> steps) => [
   for (final FlowExit exit in exits) ...[
     for (final (int i, FlowRule rule) in exit.rules.indexed)
       FlowRow(
         label: i == 0 ? exit.label : null,
-        condition: rule.text == 'always' ? null : rule.text,
+        condition: rule.text,
         destination: rule.target == null
             ? 'missing: ${rule.stepId}'
-            : titles[rule.target!],
+            : labelOf(steps[rule.target!]),
         target: rule.target,
       ),
     if (exit.fallback != FlowFallback.none)

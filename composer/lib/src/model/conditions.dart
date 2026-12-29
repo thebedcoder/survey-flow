@@ -40,11 +40,27 @@ bool needsNumber(String type, StepKind kind) =>
     type == 'lengthMoreThan' ||
     (type == 'equals' && kind == StepKind.number);
 
-/// Text for a condition in the flow view, for example `if > 55`.
-String describeCondition(Json condition, StepKind kind) {
+/// Sets the type of a condition, and changes its value to a number or a text if that is necessary.
+void changeConditionType(Json condition, String type, StepKind kind) {
+  condition['type'] = type;
+  final Object? value = condition['value'];
+  final Object? converted = switch (value) {
+    _ when value == null || !needsValue(type) => null,
+    _ when needsNumber(type, kind) => parseNumber('$value'),
+    _ => '$value',
+  };
+  if (converted == null) {
+    condition.remove('value');
+  } else {
+    condition['value'] = converted;
+  }
+}
+
+/// Text for a condition in the flow view, for example `if > 55`. Null when it is always true.
+String? describeCondition(Json condition, StepKind kind) {
   final Object value = condition['value'] ?? '?';
   return switch (conditionType(condition)) {
-    'nextStep' => 'always',
+    'nextStep' => null,
     'notEmpty' when kind == StepKind.number => 'if answered, not 0',
     'notEmpty' => 'if answered',
     'equals' => 'if = $value',

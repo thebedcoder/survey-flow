@@ -1,6 +1,5 @@
 import 'package:survey_composer/src/model/conditions.dart';
 import 'package:survey_composer/src/model/step_json.dart';
-import 'package:survey_flow/survey_flow.dart';
 
 /// Where a survey goes when no condition of a button is true.
 enum FlowFallback {
@@ -18,7 +17,8 @@ enum FlowFallback {
 class FlowRule {
   const FlowRule({required this.text, required this.stepId, this.target});
 
-  final String text;
+  /// Null when the condition is always true.
+  final String? text;
   final String stepId;
 
   /// The index of the step, or null when no step has [stepId].
@@ -47,7 +47,7 @@ List<List<FlowExit>> buildFlow(List<Json> steps) => [
 
 FlowExit _exit(List<Json> steps, int index, Json exit) {
   final String label = '${exit['text'] ?? ''}';
-  if (exit['action'] == StepActions.submit || index == steps.length - 1) {
+  if (endsSurvey(exit, isLast: index == steps.length - 1)) {
     return FlowExit(label: label, rules: const [], fallback: FlowFallback.end);
   }
   final List<FlowRule> rules = [];

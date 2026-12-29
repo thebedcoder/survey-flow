@@ -14,8 +14,9 @@ class Problem {
 
 final RegExp _placeholder = RegExp(r'\{([^{}]+)\}');
 
-List<Problem> findProblems(List<Json> steps) {
-  final Set<int> reachable = reachableSteps(buildFlow(steps));
+/// [flow] is the result of [buildFlow] for [steps].
+List<Problem> findProblems(List<Json> steps, List<List<FlowExit>> flow) {
+  final Set<int> reachable = reachableSteps(flow);
   final Set<String> ids = {for (final step in steps) ?idOf(step)};
   final Set<String> seen = {};
   return [
@@ -102,7 +103,7 @@ List<String> _exitProblems(
   final String name = kind == StepKind.singleSelect ? 'option' : 'button';
   final List<Json> conditions = asJsonList(exit['navigationConditions']);
   final Json? predicate = asJson(exit['predicate']);
-  final bool ends = isLast || exit['action'] == StepActions.submit;
+  final bool ends = endsSurvey(exit, isLast: isLast);
   return [
     if (text.isEmpty) 'The step has a $name without text.',
     if ('${exit['action'] ?? StepActions.next}'.trim().isEmpty)
@@ -124,8 +125,7 @@ List<String> _exitProblems(
     if (predicate != null)
       if (conditionValueProblem(predicate, kind) case final String problem)
         'The rule that enables "$text" $problem.',
-    if (predicate != null &&
-        (kind == StepKind.information || kind == StepKind.multiSelect))
+    if (predicate != null && !hasAnswer(kind) && kind != StepKind.custom)
       'The rule that enables "$text" gets no answer on this type of step.',
   ];
 }

@@ -167,10 +167,7 @@ class StepCard extends StatelessWidget {
               child: Text(
                 [
                   ?row.condition,
-                  if (row.destination case final String destination)
-                    '→ $destination'
-                  else
-                    '→ next step',
+                  '→ ${row.destination ?? 'next step'}',
                 ].join(' '),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
