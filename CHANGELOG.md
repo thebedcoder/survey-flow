@@ -1,3 +1,9 @@
+## 2.0.2
+
+* README: how to make a survey in the [survey composer](https://thebedcoder.github.io/survey-flow/), a
+  web tool with a preview and JSON export
+* No changes in the code
+
 ## 2.0.1
 
 * New README, with examples that agree with version 2, and new screenshots

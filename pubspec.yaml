@@ -4,7 +4,7 @@ name: survey_flow
 description: >-
   Onboarding flows, surveys and quizzes for Flutter, full-screen or in a modal sheet. Build
   the steps in Dart or JSON, with branching, validation, custom steps and themes.
-version: 2.0.1
+version: 2.0.2
 repository: https://github.com/thebedcoder/survey-flow
 issue_tracker: https://github.com/thebedcoder/survey-flow/issues
 topics:
