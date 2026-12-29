@@ -7,6 +7,9 @@ example/android/
 example/ios/
 example/web/
 
+# the web tool, it is on GitHub Pages
+composer/
+
 # pub.dev needs only the files that pubspec.yaml lists under `screenshots`.
 doc/*
 !doc/overview.png
